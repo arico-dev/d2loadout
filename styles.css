@@ -1,36 +1,46 @@
 ﻿/*
-  Clean UI/UX pass:
-  - Neutral palette, single accent (warm amber) used sparingly.
-  - Clear hierarchy through type scale + spacing, not boxes.
-  - One main action area: controls left, recommendation right.
-  - Low visual noise: minimal borders, no gradients/glows/shadows.
-  - Compact by default-friendly; "Compacto" tightens further.
+  Identidad "Oficial de la Vanguardia":
+  - Carácter por tipografía display, cortes angulares y líneas finas.
+  - Color plano y disciplinado: dorado exótico + color por subclase.
+  - Nada de glows ni gradientes luminosos (look "AI slop"): superficies
+    planas, acentos sólidos y hairlines como única textura.
+  - Densidad compacta y foco visible siempre (2px), sin bajar contraste.
 */
 
+/* Rajdhani (SIL OFL 1.1) — subset latin/latin-ext, auto-hospedada */
+@font-face { font-family:'Rajdhani'; font-style:normal; font-weight:500; font-display:swap; src:url('./assets/fonts/rajdhani-500-latin-ext.woff2') format('woff2'); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family:'Rajdhani'; font-style:normal; font-weight:500; font-display:swap; src:url('./assets/fonts/rajdhani-500-latin.woff2') format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family:'Rajdhani'; font-style:normal; font-weight:600; font-display:swap; src:url('./assets/fonts/rajdhani-600-latin-ext.woff2') format('woff2'); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family:'Rajdhani'; font-style:normal; font-weight:600; font-display:swap; src:url('./assets/fonts/rajdhani-600-latin.woff2') format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family:'Rajdhani'; font-style:normal; font-weight:700; font-display:swap; src:url('./assets/fonts/rajdhani-700-latin-ext.woff2') format('woff2'); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family:'Rajdhani'; font-style:normal; font-weight:700; font-display:swap; src:url('./assets/fonts/rajdhani-700-latin.woff2') format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
 :root {
-  --bg: #111315;
-  --bg-surface: #171a1d;
-  --bg-input: #141719;
-  --text: #eae8e4;
-  --text-muted: #9a9893;
-  --text-soft: #c9c6c0;
-  --line: #2a2e33;
-  --line-subtle: #23272b;
-  --accent: #d6b26a;
-  --accent-muted: #caa85f;
-  --accent-bg: rgba(214, 178, 106, 0.10);
+  --bg: #0c1116;
+  --bg-surface: #121922;
+  --bg-input: #0f151d;
+  --text: #ece9e2;
+  --text-muted: #9aa7b8;
+  --text-soft: #c6d0dc;
+  --line: #27374a;
+  --line-subtle: #1b2838;
+  --accent: #d9a441;
+  --accent-muted: #b9822e;
+  --accent-bg: rgba(217, 164, 65, 0.12);
   --good: #86b892;
   --good-bg: rgba(134, 184, 146, 0.10);
   --warn: #d8b56a;
   --warn-bg: rgba(216, 181, 106, 0.10);
   --bad: #d19090;
   --bad-bg: rgba(209, 144, 144, 0.10);
-  --focus: #e6c97a;
+  --focus: #e8b64c;
 
-  --radius: 6px;
+  --radius: 4px;
   --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  --transition: 120ms ease;
+  --font-display: "Rajdhani", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --transition: 160ms ease;
 }
+::selection { background: var(--accent); color: #171410; }
 
 *,
 *::before,
@@ -71,18 +81,21 @@ ul { padding-left: 18px; }
   border-bottom: 1px solid var(--line);
 }
 .kicker {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--text-muted);
   margin-bottom: 4px;
 }
 h1 {
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 .topbar-right {
   display: flex;
@@ -202,12 +215,17 @@ h1 {
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 28px 28px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-top: 3px solid var(--accent);
+  border-radius: 4px;
   padding: 32px 32px 26px;
 }
-.intro-title { font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; margin-bottom: 12px; }
+.intro-title { font-family: var(--font-display); font-size: 37px; font-weight: 700; line-height: 1.05; letter-spacing: 0.01em; text-transform: uppercase; margin-bottom: 12px; }
 .intro-sub { color: var(--text-soft); font-size: 16px; line-height: 1.55; margin-bottom: 20px; max-width: 760px; }
 .intro-features {
   display: grid;
@@ -222,7 +240,8 @@ h1 {
 .intro-features li {
   background: var(--bg);
   border: 1px solid var(--line-subtle);
-  border-radius: 8px;
+  border-top: 3px solid var(--accent);
+  border-radius: 4px;
   padding: 12px 14px;
 }
 .intro-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -233,9 +252,12 @@ h1 {
   color: #171410;
   font-weight: 700;
   font-size: 15px;
-  padding: 10px 20px;
+  padding: 10px 22px;
   min-height: 44px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  transition: background-color var(--transition), transform var(--transition);
 }
+.intro-actions .intro-primary:hover { transform: translateY(-1px); }
 .intro-actions .intro-primary:hover { background: var(--accent-muted); border-color: var(--accent-muted); }
 .intro-connect {
   border: 1px solid var(--line);
@@ -309,10 +331,11 @@ h1 {
   margin-bottom: 18px;
 }
 .panel-head h2 {
-  font-size: 12px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--text-muted);
 }
 .status {
@@ -664,8 +687,12 @@ summary:focus-visible {
   flex: 0 0 auto;
 }
 .view-tab {
-  padding: 8px 10px;
-  font-size: 13px;
+  padding: 8px 12px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--text-muted);
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
@@ -708,10 +735,11 @@ summary:focus-visible {
   font-weight: 500;
 }
 .card-title {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
   color: var(--text);
   margin-bottom: 8px;
 }
@@ -824,13 +852,18 @@ summary:focus-visible {
 }
 .btn-small {
   padding: 7px 12px;
-  font-size: 12px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--text-soft);
   background: transparent;
-  border: 1px solid #3a3f45;
+  border: 1px solid var(--line);
   border-radius: 4px;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
-.btn-small:hover { color: var(--text); border-color: #5a6068; }
+.btn-small:hover { color: var(--text); border-color: var(--accent-muted); }
 .copy-feedback {
   font-size: 12px;
   color: var(--good);
@@ -968,6 +1001,9 @@ summary:focus-visible {
   .app.compact .inventory { max-height: none; }
   .user-name { max-width: 56px; overflow: hidden; text-overflow: ellipsis; }
   .mobile-activity { top: 112px; }
+  /* Las tabs se reparten el ancho y truncan en vez de desbordar */
+  .view-tabs { display: flex; width: 100%; }
+  .view-tab { flex: 1 1 0; min-width: 0; padding-inline: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   h1 { font-size: 22px; }
   .field-grid { grid-template-columns: 1fr; gap: 0; }
   .field-grid .field { margin-bottom: 14px; }
@@ -1094,6 +1130,9 @@ summary:focus-visible {
 .fit-badge {
   display: inline-flex;
   align-items: center;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   padding: 4px 9px;
   font-size: 11px;
   font-weight: 600;
@@ -1157,10 +1196,11 @@ summary:focus-visible {
   border-top: 1px solid var(--line-subtle);
 }
 .subhead {
-  font-size: 11px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--text-muted);
   margin: 0 0 8px;
 }
@@ -1305,24 +1345,13 @@ summary:focus-visible {
   --c-cyan: #6ad5e8;
 }
 
-/* Fondo con un lavado de color muy suave */
+/* Fondo plano: el color va en reglas y acentos, no en manchas de luz */
 body {
-  background:
-    radial-gradient(900px 480px at 8% -10%, rgba(127, 156, 245, 0.16), transparent 62%),
-    radial-gradient(760px 420px at 96% -6%, rgba(255, 152, 72, 0.12), transparent 60%),
-    radial-gradient(720px 520px at 50% 110%, rgba(112, 214, 139, 0.07), transparent 65%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
 }
 
-/* Cabecera: borde sólido de la regla base (sin línea en gradiente) */
-.kicker { color: #eda574; }
-h1 {
-  background: linear-gradient(90deg, #fff4dc 0%, #eccb87 58%, #ffb27d 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+.kicker { color: var(--accent); }
+h1 { color: #f3e9d2; }
 .panel-head h2 { color: #e9d3a3; }
 .disclosure[open] > summary .disclosure-title { color: #f0d9a9; }
 
@@ -1334,17 +1363,18 @@ h1 {
 .view-tab.active {
   color: #f4e2bb;
   border-bottom-color: var(--accent);
-  background: linear-gradient(180deg, rgba(214, 178, 106, 0.15), transparent);
+  background: rgba(217, 164, 65, 0.14);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
 }
 .view-tab[data-view="saved"].active {
   color: #ffd6df;
   border-bottom-color: var(--c-heart);
-  background: linear-gradient(180deg, rgba(255, 143, 168, 0.15), transparent);
+  background: rgba(255, 143, 168, 0.14);
 }
 .view-tab[data-view="popular"].active {
   color: #ffe0c2;
   border-bottom-color: #ff9b62;
-  background: linear-gradient(180deg, rgba(255, 155, 98, 0.15), transparent);
+  background: rgba(255, 155, 98, 0.14);
 }
 
 /* Variables de color por clase y subclase (se aplican a tarjetas y meta) */
@@ -1374,17 +1404,17 @@ h1 {
 .card.card-primary {
   padding: 18px 20px 24px 22px;
   border-left: 3px solid var(--subclass-color);
-  border-radius: 0 8px 8px 0;
-  background:
-    linear-gradient(110deg, var(--subclass-glow) 0%, rgba(255, 255, 255, 0.018) 44%, rgba(255, 255, 255, 0) 74%);
+  border-top: 3px solid var(--subclass-color);
+  border-radius: 0 4px 4px 0;
+  background: var(--bg-surface);
 }
 .card.card-primary .eyebrow { color: var(--subclass-color); }
 
 /* Cards secundarias de Recomendadas: mismo acento de subclase */
 .card.card-compact {
   border-left: 3px solid var(--subclass-color);
-  border-radius: 0 6px 6px 0;
-  background: linear-gradient(100deg, var(--subclass-glow) 0%, transparent 40%);
+  border-radius: 0 4px 4px 0;
+  background: var(--bg-surface);
 }
 
 /* Tarjetas de la lista (Populares/Guardadas) */
@@ -1393,7 +1423,7 @@ h1 {
   border-left: 3px solid var(--subclass-color);
   border-radius: 0 6px 6px 0;
   padding: 16px 14px 16px 18px;
-  background: linear-gradient(100deg, var(--subclass-glow) 0%, transparent 40%);
+  background: var(--bg-surface);
 }
 
 /* Alternativas */
@@ -1401,12 +1431,14 @@ h1 {
   border-left: 3px solid var(--subclass-color);
   border-radius: 0 4px 4px 0;
   padding-left: 14px;
-  background: linear-gradient(90deg, var(--subclass-glow) 0%, transparent 32%);
+  background: var(--bg-surface);
 }
 
 /* Meta: clase y subclase coloreadas */
 .meta-line .meta-class { color: var(--class-color); font-weight: 500; }
 .meta-line .meta-subclass { color: var(--subclass-color); font-weight: 500; }
+.sub-glyph { display: inline-flex; align-items: center; margin-right: 5px; vertical-align: -3px; }
+.sub-glyph svg { width: 15px; height: 15px; display: block; }
 
 /* Badges de afinidad más vivos */
 .fit-badge.fit-good {
@@ -1531,7 +1563,7 @@ h1 {
 
 /* Inventario */
 .inv-thumb-wrap {
-  background: linear-gradient(135deg, rgba(127, 156, 245, 0.24), rgba(214, 178, 106, 0.16));
+  background: var(--bg-input);
 }
 .inv-item.selected {
   background: rgba(214, 178, 106, 0.08);
@@ -1582,9 +1614,12 @@ h1 {
   align-items: center;
   gap: 9px;
   margin: 0 0 12px;
-  font-size: 11px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.3;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 .section-block .section-title::before {
   content: "";
@@ -1592,7 +1627,7 @@ h1 {
   width: 3px;
   height: 12px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #f0d9a9, #d6b26a);
+  background: var(--accent);
 }
 
 /* Checklist: filas con aire, separadas del bloque de arriba */
@@ -1689,7 +1724,7 @@ h1 {
   border: 1px solid var(--line-subtle);
   border-left: 3px solid var(--subclass-color);
   border-radius: 6px;
-  background: linear-gradient(100deg, var(--subclass-glow) 0%, rgba(255, 255, 255, 0.018) 45%, rgba(255, 255, 255, 0.012) 100%);
+  background: var(--bg-surface);
 }
 .list-card .card-top {
   margin-bottom: 12px;
@@ -1722,7 +1757,7 @@ h1 {
   border-bottom: none;
   border-left: 3px solid var(--subclass-color);
   border-radius: 0 6px 6px 0;
-  background: linear-gradient(90deg, var(--subclass-glow) 0%, rgba(255, 255, 255, 0.018) 45%, rgba(255, 255, 255, 0.012) 100%);
+  background: var(--bg-surface);
 }
 .alt-top {
   padding: 11px 0;
@@ -2222,8 +2257,9 @@ select:focus-visible,
   border-color: rgba(214, 178, 106, 0.7);
 }
 .btn-small {
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg-input);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
 }
 .btn-small:hover {
   background: rgba(255, 255, 255, 0.06);
@@ -2270,7 +2306,8 @@ select:focus-visible,
   background: var(--bg-input);
 }
 .fit-badge {
-  border-radius: 999px;
+  border-radius: 4px;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
 }
 .mod-option {
   border: 1px solid var(--line-subtle);

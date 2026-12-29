@@ -98,7 +98,7 @@
       missingKey: 'Falta clave:', optional: 'Opcional:',
       youLack: '(te falta)', savedByYou: 'Guardada por ti', saved: 'Guardada', save: 'Guardar',
       copied: 'Enlace copiado ✓', copy: 'Copiar enlace', watchVideo: 'Ver showcase', opensNewTab: 'se abre en pestaña nueva',
-      copyDim: 'Para DIM', copyDimTitle: 'Copia un enlace de DIM para importar esta build en DIM (pegar en DIM → Importar loadout)', copiedDim: 'Enlace de DIM copiado ✓',
+      copyDim: 'Para DIM', copyDimTitle: 'Copia un enlace de DIM para importar esta build en DIM (pegar en DIM → Importar loadout)', copiedDim: 'Build copiada para DIM — pegala en DIM (Importar loadout) y a jugar ✓',
       introSub: 'Dejá de entrar sin saber qué te va a pedir el juego. Armás la build en 30 segundos, chequeás qué te falta contra tu inventario real y la llevás a DIM con un clic.',
       introF1: '1. Elegí actividad y modificadores: Gran Maestro, incursión, mazmorra o Crisol, con campeones, amenazas y sobrecargas reales del manifest.',
       introF2: '2. Revisá la recomendación y el checklist: qué cubre tu build, qué equipamiento te falta y alternativas de tu propio inventario.',
@@ -171,7 +171,7 @@
       unknown: 'Desconocido',
       and: 'y',
       youLackLabel: '(te falta)',
-      goodFor: 'Buena opción', partial: 'Requiere ajustes', notIdeal: 'Poco afín',
+      goodFor: 'Lista para asaltar', partial: 'Requiere ajustes', notIdeal: 'Poco afín',
       ready: 'Lista para usar',
       noReqs: 'Sin requisitos marcados: equipamiento flexible.',
       marksOwned: 'Marca en "Tu inventario" lo que tengas para afinar la recomendación.',
@@ -269,7 +269,7 @@
       missingKey: 'Missing key:', optional: 'Optional:',
       youLack: '(missing)', savedByYou: 'Saved by you', saved: 'Saved', save: 'Save',
       copied: 'Link copied ✓', copy: 'Copy link', watchVideo: 'Watch showcase', opensNewTab: 'opens in a new tab',
-      copyDim: 'For DIM', copyDimTitle: 'Copy a DIM link to import this build in DIM (paste in DIM → Import loadout)', copiedDim: 'DIM link copied ✓',
+      copyDim: 'For DIM', copyDimTitle: 'Copy a DIM link to import this build in DIM (paste in DIM → Import loadout)', copiedDim: 'Build copied for DIM — paste it in DIM (Import loadout) and jump in ✓',
       introSub: 'Stop loading in without knowing what the game will throw at you. Build your loadout in 30 seconds, check it against your real inventory, and take it to DIM in one click.',
       introF1: '1. Pick activity and modifiers: Grandmaster, raid, dungeon or Crucible, with real champions, threats and surges from the manifest.',
       introF2: '2. Review the recommendation and checklist: what your build covers, what gear you are missing, and alternatives from your own inventory.',
@@ -342,7 +342,7 @@
       unknown: 'Unknown',
       and: 'and',
       youLackLabel: '(missing)',
-      goodFor: 'Good option', partial: 'Needs adjustments', notIdeal: 'Poor fit',
+      goodFor: 'Ready to raid', partial: 'Needs adjustments', notIdeal: 'Poor fit',
       ready: 'Ready to use',
       noReqs: 'No required items: flexible loadout.',
       marksOwned: 'Mark what you own in "Your inventory" to refine recommendations.',
@@ -1283,12 +1283,23 @@
     return m[sub] || 'any';
   }
 
+  // Glifos geométricos propios por subclase (formas elementales, sin assets de Bungie).
+  const SUBCLASS_GLYPHS = {
+    solar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
+    arc: '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 4 14 11 14 9 22 20 9 13 9"/></svg>',
+    void: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>',
+    strand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M7 3c-2.5 3 2.5 6 0 9s2.5 6 0 9"/><path d="M12 3c-2.5 3 2.5 6 0 9s2.5 6 0 9"/><path d="M17 3c-2.5 3 2.5 6 0 9s2.5 6 0 9"/></svg>',
+    stasis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 2v20M4 6l16 12M20 6L4 18"/></svg>',
+    prismatic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 3 21 20 3 20"/><path d="M12 3v17"/></svg>',
+    any: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 4 20 12 12 20 4 12"/></svg>'
+  };
+
   function buildMetaHtml(build) {
     const classKey = classColorKey(build.class);
     const subKey = subclassColorKey(build.subclass);
     const bits = [
       `<span class="meta-class" data-class-key="${escapeAttr(classKey)}">${escapeHtml(t('classWord'))}: ${escapeHtml(labelClass(build.class))}</span>`,
-      `<span class="meta-subclass" data-subclass-key="${escapeAttr(subKey)}">${escapeHtml(t('subclassWord'))}: ${escapeHtml(labelSubclass(build.subclass))}</span>`
+      `<span class="meta-subclass" data-subclass-key="${escapeAttr(subKey)}"><span class="sub-glyph" aria-hidden="true">${SUBCLASS_GLYPHS[subKey] || SUBCLASS_GLYPHS.any}</span>${escapeHtml(t('subclassWord'))}: ${escapeHtml(labelSubclass(build.subclass))}</span>`
     ];
     if (build.focus && build.focus.length) bits.push(`<span>${escapeHtml(build.focus.map(labelStyle).join(' · '))}</span>`);
     return `<div class="meta-line">${bits.join('')}</div>`;
