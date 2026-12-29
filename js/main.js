@@ -1,7 +1,6 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const appEl = $('app');
-  const introScreen = $('introScreen');
   const activitySearch = $('activitySearch');
   const activitySelect = $('activitySelect');
   const activitySelectMini = $('activitySelectMini');
@@ -100,10 +99,12 @@
       youLack: '(te falta)', savedByYou: 'Guardada por ti', saved: 'Guardada', save: 'Guardar',
       copied: 'Enlace copiado ✓', copy: 'Copiar enlace', watchVideo: 'Ver showcase', opensNewTab: 'se abre en pestaña nueva',
       copyDim: 'Para DIM', copyDimTitle: 'Copia un enlace de DIM para importar esta build en DIM (pegar en DIM → Importar loadout)', copiedDim: 'Enlace de DIM copiado ✓',
-      introSub: 'Elegí la actividad y los modificadores antes de entrar. Te mostramos la build recomendada y qué te falta de tu inventario real.',
-      introF1: 'Actividad y modificadores antes de entrar a jugar', introF2: 'Checklist contra tu inventario real (API oficial de Bungie, solo lectura)', introF3: 'Sin leer memoria del juego, sin inyectar nada',
-      introEnter: 'Ver builds', introConnect: 'Conectar con Bungie (opcional)', introNote: 'Podés entrar sin cuenta; conectar solo sirve para importar tu inventario.',
-      footerNote: 'Proyecto de fans, sin afiliación con Bungie.', footerIssues: 'Reportar un problema',
+      introSub: 'Dejá de entrar sin saber qué te va a pedir el juego. Armás la build en 30 segundos, chequeás qué te falta contra tu inventario real y la llevás a DIM con un clic.',
+      introF1: '1. Elegí actividad y modificadores: Gran Maestro, incursión, mazmorra o Crisol, con campeones, amenazas y sobrecargas reales del manifest.',
+      introF2: '2. Revisá la recomendación y el checklist: qué cubre tu build, qué equipamiento te falta y alternativas de tu propio inventario.',
+      introF3: '3. Copiala a DIM y a jugar: un enlace listo para importar en Destiny Item Manager, con ítems, contadores y notas de la build.',
+      introEnter: 'Empezar ahora', introConnect: 'Conectar con Bungie (opcional)', introNote: 'Podés entrar sin cuenta; conectar con Bungie (solo lectura) solo sirve para importar tu inventario.',
+      footerNote: 'Proyecto de fans, sin afiliación con Bungie.', footerDim: 'DIM es marca de Destiny Item Manager.', footerIssues: 'Reportar un problema',
       setBonusWord: 'Set bonus', piecesWord: 'piezas',
       copyTitle: 'Copia un enlace para compartir esta build por DM',
       shareUnavailable: 'No se pudo copiar. Enlace:',
@@ -269,10 +270,12 @@
       youLack: '(missing)', savedByYou: 'Saved by you', saved: 'Saved', save: 'Save',
       copied: 'Link copied ✓', copy: 'Copy link', watchVideo: 'Watch showcase', opensNewTab: 'opens in a new tab',
       copyDim: 'For DIM', copyDimTitle: 'Copy a DIM link to import this build in DIM (paste in DIM → Import loadout)', copiedDim: 'DIM link copied ✓',
-      introSub: 'Pick the activity and modifiers before loading in. We show the recommended build and what you are missing from your real inventory.',
-      introF1: 'Activity and modifiers before you load in', introF2: 'Checklist against your real inventory (official Bungie API, read-only)', introF3: 'No game memory reading, no injection',
-      introEnter: 'View builds', introConnect: 'Connect with Bungie (optional)', introNote: 'You can browse without an account; connecting only imports your inventory.',
-      footerNote: 'Fan project, not affiliated with Bungie.', footerIssues: 'Report an issue',
+      introSub: 'Stop loading in without knowing what the game will throw at you. Build your loadout in 30 seconds, check it against your real inventory, and take it to DIM in one click.',
+      introF1: '1. Pick activity and modifiers: Grandmaster, raid, dungeon or Crucible, with real champions, threats and surges from the manifest.',
+      introF2: '2. Review the recommendation and checklist: what your build covers, what gear you are missing, and alternatives from your own inventory.',
+      introF3: '3. Copy it to DIM and play: one link ready to import into Destiny Item Manager, with items, counters and build notes.',
+      introEnter: 'Get started', introConnect: 'Connect with Bungie (optional)', introNote: 'You can browse without an account; connecting with Bungie (read-only) only imports your inventory.',
+      footerNote: 'Fan project, not affiliated with Bungie.', footerDim: 'DIM is a trademark of Destiny Item Manager.', footerIssues: 'Report an issue',
       setBonusWord: 'Set bonus', piecesWord: 'pieces',
       copyTitle: 'Copy a link to share this build in a DM',
       shareUnavailable: 'Could not copy. Link:',
@@ -1232,9 +1235,7 @@
   }
 
   const ICON_HEART = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
-  const ICON_LINK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
   const ICON_PLAY = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
-  const ICON_DIM = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>';
 
   function likeButtonHtml(build, liked, likes, compact = false) {
     const label = liked ? t('savedByYou') : t('like');
@@ -1242,11 +1243,7 @@
   }
 
   function copyButtonHtml(build) {
-    return `<button type="button" class="btn-small copy-link-btn" data-copy="${escapeAttr(build.id)}" title="${escapeAttr(t('copyTitle'))}"><span class="copy-icon" aria-hidden="true">${ICON_LINK}</span>${escapeHtml(t('copy'))}</button>`;
-  }
-
-  function copyDimButtonHtml(build) {
-    return `<button type="button" class="btn-small copy-dim-btn" data-copy-dim="${escapeAttr(build.id)}" title="${escapeAttr(t('copyDimTitle'))}"><span class="copy-icon" aria-hidden="true">${ICON_DIM}</span>${escapeHtml(t('copyDim'))}</button>`;
+    return `<button type="button" class="btn-small copy-link-btn" data-copy="${escapeAttr(build.id)}" title="${escapeAttr(t('copyDimTitle'))}"><span class="copy-icon" aria-hidden="true"><img class="dim-icon" src="./assets/dim-icon.png" alt="" width="16" height="16"></span>${escapeHtml(t('copy'))}</button>`;
   }
 
   function youtubeVideoUrl(build) {
@@ -1342,7 +1339,6 @@
         <div class="card-actions">
           ${videoLinkHtml(b)}
           ${likeButtonHtml(b, liked, likes)}
-          ${copyDimButtonHtml(b)}
           ${copyButtonHtml(b)}
         </div>
       </article>`;
@@ -1392,7 +1388,6 @@
         <div class="card-actions">
           ${videoLinkHtml(b)}
           ${likeButtonHtml(b, liked, likes)}
-          ${copyDimButtonHtml(b)}
           ${copyButtonHtml(b)}
         </div>
       </article>`;
@@ -1613,17 +1608,9 @@
     });
   }
 
-  // Copiar enlace público de esta build / copiar enlace de DIM para importar.
+  // "Copiar enlace" copia el enlace de DIM para importar la build en DIM.
+  // El enlace público de esta web va dentro de las notas del loadout de DIM.
   function copyBuild(id) {
-    const b = byId(allBuilds(), id);
-    if (!b) return;
-    const link = buildShareUrl(b.id);
-    copyText(link).then((ok) => {
-      setOauthStatus(ok ? t('copied') : `${t('shareUnavailable')} ${link}`, !ok);
-    });
-  }
-
-  function copyBuildForDim(id) {
     const b = byId(allBuilds(), id);
     if (!b) return;
     const link = buildDimUrl(b);
@@ -2048,6 +2035,7 @@
     setText('#introNote', t('introNote'));
     setText('#introSafety', LANG === 'en' ? 'Manual selection, no game memory reading.' : 'Selección manual, sin leer memoria del juego.');
     setText('#footerNote', t('footerNote'));
+    setText('#footerDim', t('footerDim'));
     setText('#footerIssues', t('footerIssues'));
 
     const safety = document.querySelector('.safety-note');
@@ -2208,11 +2196,6 @@
       recommend();
       return;
     }
-    const copyDimBtn = e.target.closest('[data-copy-dim]');
-    if (copyDimBtn) {
-      copyBuildForDim(copyDimBtn.dataset.copyDim);
-      return;
-    }
     const copyBtn = e.target.closest('[data-copy]');
     if (copyBtn) {
       copyBuild(copyBtn.dataset.copy);
@@ -2279,13 +2262,14 @@
   });
 
   function enterApp(openLogin = false) {
-    if (introScreen) introScreen.hidden = true;
-    if (appEl) appEl.hidden = false;
-    try { localStorage.setItem('d2-intro-seen', '1'); } catch { /* ignore */ }
-    window.scrollTo(0, 0);
+    const app = document.getElementById('app');
+    if (app) app.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (openLogin) { startOAuth(); return; }
     const target = document.getElementById('config-title');
-    if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+    if (target) {
+      target.setAttribute('tabindex', '-1');
+      setTimeout(() => target.focus({ preventScroll: true }), 450);
+    }
   }
 
   function applyCompact() {

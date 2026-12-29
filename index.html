@@ -27,22 +27,22 @@
   <section id="introScreen" class="intro-screen" aria-labelledby="introTitle">
     <div class="intro-card">
       <p class="kicker">Destiny 2</p>
-      <h1 id="introTitle" class="intro-title">Build Advisor</h1>
-      <p id="introSub" class="intro-sub">Elegí la actividad y los modificadores antes de entrar. Te mostramos la build recomendada y qué te falta de tu inventario real.</p>
+      <p id="introTitle" class="intro-title">Build Advisor</p>
+      <p id="introSub" class="intro-sub">Dejá de entrar sin saber qué te va a pedir el juego. Armás la build en 30 segundos, chequeás qué te falta contra tu inventario real y la llevás a DIM con un clic.</p>
       <ul class="intro-features">
-        <li id="introF1">Actividad y modificadores antes de entrar a jugar</li>
-        <li id="introF2">Checklist contra tu inventario real (API oficial de Bungie, solo lectura)</li>
-        <li id="introF3">Sin leer memoria del juego, sin inyectar nada</li>
+        <li id="introF1">1. Elegí actividad y modificadores: Gran Maestro, incursión, mazmorra o Crisol, con campeones, amenazas y sobrecargas reales del manifest.</li>
+        <li id="introF2">2. Revisá la recomendación y el checklist: qué cubre tu build, qué equipamiento te falta y alternativas de tu propio inventario.</li>
+        <li id="introF3">3. Copiala a DIM y a jugar: un enlace listo para importar en Destiny Item Manager, con ítems, contadores y notas de la build.</li>
       </ul>
       <div class="intro-actions">
-        <button type="button" id="introEnterBtn" class="btn-small intro-primary">Ver builds</button>
+        <button type="button" id="introEnterBtn" class="btn-small intro-primary">Empezar ahora</button>
         <button type="button" id="introConnectBtn" class="btn-small intro-connect">Conectar con Bungie (opcional)</button>
       </div>
-      <p id="introNote" class="intro-note">Podés entrar sin cuenta; conectar solo sirve para importar tu inventario.</p>
+      <p id="introNote" class="intro-note">Podés entrar sin cuenta; conectar con Bungie (solo lectura) solo sirve para importar tu inventario.</p>
       <p id="introSafety" class="intro-safety">Selección manual, sin leer memoria del juego.</p>
     </div>
   </section>
-  <div class="app compact" id="app" hidden>
+  <div class="app compact" id="app">
     <header class="topbar">
       <div class="title-block">
         <p class="kicker">Destiny 2</p>
@@ -190,6 +190,7 @@
     </main>
     <footer class="app-footer">
       <span id="footerNote">Proyecto de fans, sin afiliación con Bungie.</span>
+      <span id="footerDim">DIM es marca de Destiny Item Manager.</span>
       <a id="footerIssues" href="https://github.com/arico-dev/destiny-build-overlay-mvp/issues" target="_blank" rel="noopener noreferrer">Reportar un problema</a>
     </footer>
   </div>
