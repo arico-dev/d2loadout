@@ -36,7 +36,9 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { font-size: 15px; }
+html { font-size: 15px; scroll-padding-top: 0; }
+/* hidden debe ganarle a cualquier display de clase (intro/app/modales) */
+[hidden] { display: none !important; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -120,7 +122,7 @@ h1 {
   align-items: center;
   justify-content: center;
   width: 30px;
-  height: 22px;
+  height: 24px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 5px;
@@ -190,6 +192,67 @@ h1 {
 .auth-status.error {
   border-color: var(--bad);
 }
+
+/* Main page introductoria (primera visita o visita sin ?build=) */
+.intro-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+.intro-card {
+  width: 100%;
+  max-width: 640px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 36px 36px 30px;
+}
+.intro-title { font-size: 34px; margin-bottom: 12px; }
+.intro-sub { color: var(--text-soft); font-size: 16px; line-height: 1.55; margin-bottom: 20px; }
+.intro-features { margin: 0 0 26px; padding-left: 20px; color: var(--text-soft); line-height: 1.7; }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.intro-actions .intro-primary {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: #171410;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 10px 20px;
+  min-height: 44px;
+}
+.intro-actions .intro-primary:hover { background: var(--accent-muted); border-color: var(--accent-muted); }
+.intro-connect {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.intro-note { color: var(--text-muted); font-size: 13px; margin-top: 14px; }
+.intro-safety { color: var(--text-muted); font-size: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-subtle); }
+@media (max-width: 640px) {
+  .intro-card { padding: 26px 20px 22px; }
+  .intro-title { font-size: 28px; }
+}
+
+/* Footer */
+.app-footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.app-footer a { color: var(--text-soft); text-underline-offset: 3px; }
+.app-footer a:hover { color: var(--accent); }
 .mobile-activity {
   display: none;
 }
@@ -298,7 +361,7 @@ select {
   background-position: right 10px center;
   padding-right: 32px;
 }
-.text-input::placeholder { color: #7f7d79; }
+.text-input::placeholder { color: #9b9893; }
 select:hover,
 .text-input:hover { border-color: #5a6068; }
 select:focus-visible,
@@ -314,6 +377,10 @@ summary:focus-visible {
   color: var(--text-muted);
   text-decoration: underline;
   text-underline-offset: 2px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 4px;
 }
 .text-btn:hover { color: var(--text); }
 
@@ -840,6 +907,8 @@ summary:focus-visible {
   /* .app.compact .layout gana por especificidad: sin esto, entre 641-980px
      quedan dos columnas estrechas y las cards se parten palabra por palabra. */
   .app.compact .layout { grid-template-columns: 1fr; }
+  /* Las barras sticky (topbar + actividad espejo) no deben tapar el foco */
+  html { scroll-padding-top: 128px; }
   .topbar {
     position: sticky;
     top: 0;
@@ -879,7 +948,10 @@ summary:focus-visible {
   .topbar-right { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
   .topbar-right .btn-small { font-size: 13px; }
   .auth-slot { min-width: 0; }
-  .lang-flag { width: 26px; height: 20px; }
+  .lang-flag { width: 26px; height: 24px; }
+  html { scroll-padding-top: 172px; }
+  /* Sin scroll anidado en móvil: la lista crece con la página */
+  .app.compact .inventory { max-height: none; }
   .user-name { max-width: 56px; overflow: hidden; text-overflow: ellipsis; }
   .mobile-activity { top: 112px; }
   h1 { font-size: 22px; }
@@ -1087,7 +1159,10 @@ summary:focus-visible {
   color: var(--text-soft);
 }
 .bullet-list li,
-.loadout-list li { margin-bottom: 4px; }
+.loadout-list li { margin-bottom: 4px; display: flex; gap: 8px; align-items: flex-start; }
+.loadout-icon { width: 24px; height: 24px; border-radius: 4px; flex: 0 0 auto; margin-top: 1px; object-fit: cover; background: var(--bg-input); }
+.like-icon, .copy-icon, .video-icon { display: inline-flex; align-items: center; }
+.copy-dim-btn { font-weight: 600; }
 .list-loadout { margin-top: 4px; }
 .shared-bar { margin-bottom: 14px; }
 

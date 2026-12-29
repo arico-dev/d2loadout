@@ -1,6 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const appEl = $('app');
+  const introScreen = $('introScreen');
   const activitySearch = $('activitySearch');
   const activitySelect = $('activitySelect');
   const activitySelectMini = $('activitySelectMini');
@@ -17,7 +18,6 @@
   const styleSelect = $('styleSelect');
   const classSelect = $('classSelect');
   const subclassSelect = $('subclassSelect');
-  const statusEl = $('status');
   const contextPill = $('contextPill');
   const viewTabs = Array.from(document.querySelectorAll('[data-view]'));
   const langFlags = Array.from(document.querySelectorAll('[data-lang]'));
@@ -98,7 +98,12 @@
       noSpecial: 'No hay requisitos especiales para esta actividad. Lista para usar.',
       missingKey: 'Falta clave:', optional: 'Opcional:',
       youLack: '(te falta)', savedByYou: 'Guardada por ti', saved: 'Guardada', save: 'Guardar',
-      copied: 'Enlace copiado ✓', copy: 'Copiar enlace', watchVideo: 'Ver showcase',
+      copied: 'Enlace copiado ✓', copy: 'Copiar enlace', watchVideo: 'Ver showcase', opensNewTab: 'se abre en pestaña nueva',
+      copyDim: 'Para DIM', copyDimTitle: 'Copia un enlace de DIM para importar esta build en DIM (pegar en DIM → Importar loadout)', copiedDim: 'Enlace de DIM copiado ✓',
+      introSub: 'Elegí la actividad y los modificadores antes de entrar. Te mostramos la build recomendada y qué te falta de tu inventario real.',
+      introF1: 'Actividad y modificadores antes de entrar a jugar', introF2: 'Checklist contra tu inventario real (API oficial de Bungie, solo lectura)', introF3: 'Sin leer memoria del juego, sin inyectar nada',
+      introEnter: 'Ver builds', introConnect: 'Conectar con Bungie (opcional)', introNote: 'Podés entrar sin cuenta; conectar solo sirve para importar tu inventario.',
+      footerNote: 'Proyecto de fans, sin afiliación con Bungie.', footerIssues: 'Reportar un problema',
       setBonusWord: 'Set bonus', piecesWord: 'piezas',
       copyTitle: 'Copia un enlace para compartir esta build por DM',
       shareUnavailable: 'No se pudo copiar. Enlace:',
@@ -262,7 +267,12 @@
       noSpecial: 'No special requirements for this activity. Ready to go.',
       missingKey: 'Missing key:', optional: 'Optional:',
       youLack: '(missing)', savedByYou: 'Saved by you', saved: 'Saved', save: 'Save',
-      copied: 'Link copied ✓', copy: 'Copy link', watchVideo: 'Watch showcase',
+      copied: 'Link copied ✓', copy: 'Copy link', watchVideo: 'Watch showcase', opensNewTab: 'opens in a new tab',
+      copyDim: 'For DIM', copyDimTitle: 'Copy a DIM link to import this build in DIM (paste in DIM → Import loadout)', copiedDim: 'DIM link copied ✓',
+      introSub: 'Pick the activity and modifiers before loading in. We show the recommended build and what you are missing from your real inventory.',
+      introF1: 'Activity and modifiers before you load in', introF2: 'Checklist against your real inventory (official Bungie API, read-only)', introF3: 'No game memory reading, no injection',
+      introEnter: 'View builds', introConnect: 'Connect with Bungie (optional)', introNote: 'You can browse without an account; connecting only imports your inventory.',
+      footerNote: 'Fan project, not affiliated with Bungie.', footerIssues: 'Report an issue',
       setBonusWord: 'Set bonus', piecesWord: 'pieces',
       copyTitle: 'Copy a link to share this build in a DM',
       shareUnavailable: 'Could not copy. Link:',
@@ -1141,10 +1151,6 @@
     } catch { /* ignore */ }
   }
 
-  function setUpdatedStatus() {
-    statusEl.textContent = `${t('updated')} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-  }
-
   function checklistHtml(checklist) {
     return `
       <div class="section-block">
@@ -1177,7 +1183,6 @@
         ${renderBuildCard(r, true, ctx, { shared: true })}
         ${checklistHtml(checklist)}
       `;
-      setUpdatedStatus();
       saveState();
       return;
     }
@@ -1197,14 +1202,12 @@
         ? t('savedEmpty')
         : (filterBits.length ? t('noBuildsFor', filterBits.join(' + ')) : t('noResults'));
       recommendationsEl.innerHTML = `<div class="empty">${escapeHtml(msg)}</div>`;
-      setUpdatedStatus();
       saveState();
       return;
     }
 
     if (state.view === 'popular') {
       recommendationsEl.innerHTML = items.map(r => renderListCard(r)).join('');
-      setUpdatedStatus();
       saveState();
       return;
     }
@@ -1225,17 +1228,25 @@
         </div>` : ''}
     `;
 
-    setUpdatedStatus();
     saveState();
   }
 
+  const ICON_HEART = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  const ICON_LINK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+  const ICON_DIM = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>';
+
   function likeButtonHtml(build, liked, likes, compact = false) {
     const label = liked ? t('savedByYou') : t('like');
-    return `<button type="button" class="like-btn ${compact ? 'like-btn-compact' : ''} ${liked ? 'liked' : ''}" data-like="${escapeAttr(build.id)}" aria-pressed="${liked}" aria-label="${escapeHtml((liked ? t('dislike') : t('like')) + ' ' + build.name)}" title="${liked ? escapeHtml(t('savedByYou')) : escapeHtml(t('save'))}"><span class="like-icon" aria-hidden="true">♥</span><span class="like-text">${escapeHtml(label)}</span><span class="like-count">${likes}</span></button>`;
+    return `<button type="button" class="like-btn ${compact ? 'like-btn-compact' : ''} ${liked ? 'liked' : ''}" data-like="${escapeAttr(build.id)}" aria-pressed="${liked}" aria-label="${escapeHtml((liked ? t('dislike') : t('like')) + ' ' + build.name)}" title="${liked ? escapeHtml(t('savedByYou')) : escapeHtml(t('save'))}"><span class="like-icon" aria-hidden="true">${ICON_HEART}</span><span class="like-text">${escapeHtml(label)}</span><span class="like-count">${likes}</span></button>`;
   }
 
   function copyButtonHtml(build) {
-    return `<button type="button" class="btn-small copy-link-btn" data-copy="${escapeAttr(build.id)}" title="${escapeAttr(t('copyTitle'))}"><span class="copy-icon" aria-hidden="true">🔗</span>${escapeHtml(t('copy'))}</button>`;
+    return `<button type="button" class="btn-small copy-link-btn" data-copy="${escapeAttr(build.id)}" title="${escapeAttr(t('copyTitle'))}"><span class="copy-icon" aria-hidden="true">${ICON_LINK}</span>${escapeHtml(t('copy'))}</button>`;
+  }
+
+  function copyDimButtonHtml(build) {
+    return `<button type="button" class="btn-small copy-dim-btn" data-copy-dim="${escapeAttr(build.id)}" title="${escapeAttr(t('copyDimTitle'))}"><span class="copy-icon" aria-hidden="true">${ICON_DIM}</span>${escapeHtml(t('copyDim'))}</button>`;
   }
 
   function youtubeVideoUrl(build) {
@@ -1260,7 +1271,7 @@
   function videoLinkHtml(build) {
     const url = youtubeVideoUrl(build);
     if (!url) return '';
-    return `<a class="btn-small video-link-btn" href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer"><span class="video-icon" aria-hidden="true">▶</span>${escapeHtml(t('watchVideo'))}</a>`;
+    return `<a class="btn-small video-link-btn" href="${escapeAttr(url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeAttr(`${t('watchVideo')}: ${build.name} (${t('opensNewTab')})`)}"><span class="video-icon" aria-hidden="true">${ICON_PLAY}</span>${escapeHtml(t('watchVideo'))}</a>`;
   }
 
   // Claves de color para CSS (tema con acentos por clase/subclase).
@@ -1331,6 +1342,7 @@
         <div class="card-actions">
           ${videoLinkHtml(b)}
           ${likeButtonHtml(b, liked, likes)}
+          ${copyDimButtonHtml(b)}
           ${copyButtonHtml(b)}
         </div>
       </article>`;
@@ -1380,6 +1392,7 @@
         <div class="card-actions">
           ${videoLinkHtml(b)}
           ${likeButtonHtml(b, liked, likes)}
+          ${copyDimButtonHtml(b)}
           ${copyButtonHtml(b)}
         </div>
       </article>`;
@@ -1400,11 +1413,21 @@
     };
     return (m[slot] && m[slot][LANG]) || slot || '';
   }
+  function loadoutIconUrl(entry, build) {
+    const meta = entry.id ? buildItemMeta(build, entry.id) : null;
+    const cat = entry.id ? itemById(entry.id) : null;
+    const raw = entry.icon || (meta && meta.icon) || (cat && cat.icon) || '';
+    if (!raw) return '';
+    return /^https?:\/\//i.test(raw) ? raw : `https://www.bungie.net${raw.startsWith('/') ? '' : '/'}${raw}`;
+  }
+
   function renderLoadout(build) {
     return build.loadout.map(entry => {
       const owned = entry.id ? state.owned.has(entry.id) : true;
       const missingMark = entry.id && !owned ? ` <span class="missing-inline">${escapeHtml(t('youLack'))}</span>` : '';
-      return `<li><strong>${escapeHtml(labelSlot(entry.slot))}:</strong> ${escapeHtml(entry.item)}${missingMark}</li>`;
+      const icon = loadoutIconUrl(entry, build);
+      const iconHtml = icon ? `<img class="loadout-icon" src="${escapeAttr(icon)}" alt="" loading="lazy">` : '';
+      return `<li>${iconHtml}<span><strong>${escapeHtml(labelSlot(entry.slot))}:</strong> ${escapeHtml(entry.item)}${missingMark}</span></li>`;
     }).join('');
   }
 
@@ -1489,6 +1512,7 @@
       const active = v === state.view;
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', String(active));
+      if (active && recommendationsEl) recommendationsEl.setAttribute('aria-labelledby', tab.id || 'results-title');
     }
   }
 
@@ -1497,7 +1521,71 @@
     url.searchParams.set('build', id);
     url.searchParams.set('activity', state.activityId);
     if (state.variant) url.searchParams.set('variant', state.variant);
+    const mods = [...state.selectedMods].join(',');
+    if (mods) url.searchParams.set('mods', mods);
+    if (state.classFilter && state.classFilter !== 'all') url.searchParams.set('class', state.classFilter);
+    if (state.subclass && state.subclass !== 'all') url.searchParams.set('subclass', state.subclass);
+    url.searchParams.set('lang', LANG);
     return url.toString();
+  }
+
+  function buildItemMeta(build, id) {
+    if (!id) return null;
+    return [...(build.requiredItems || []), ...(build.recommendedItems || [])].find(m => m.id === id) || null;
+  }
+
+  function buildItemHash(build, id) {
+    const meta = buildItemMeta(build, id);
+    if (meta && meta.hash) return meta.hash;
+    const cat = itemById(id);
+    return (cat && cat.hash) || 0;
+  }
+
+  // URL de DIM (app.destinyitemmanager.com/loadouts?loadout=<JSON>): es el
+  // formato que DIM acepta en "Import Loadout" (pegar link). Los ítems sin
+  // hash conocido no entran como ítems, pero quedan nombrados en las notas.
+  function buildDimUrl(build) {
+    const equipped = [];
+    const seen = new Set();
+    for (const e of (build.loadout || [])) {
+      if (!e.id || seen.has(e.id)) continue;
+      if (['Subclase', 'Mods', 'Stats'].includes(e.slot)) continue;
+      const h = buildItemHash(build, e.id);
+      if (!h) continue;
+      equipped.push({ hash: h });
+      seen.add(e.id);
+    }
+    for (const id of [...(build.required || []), ...(build.recommended || [])]) {
+      if (seen.has(id)) continue;
+      const h = buildItemHash(build, id);
+      if (h) { equipped.push({ hash: h }); seen.add(id); }
+    }
+    const L = (es, en) => (LANG === 'en' ? en : es);
+    const activity = getActivity();
+    const actLine = `${L('Actividad', 'Activity')}: ${loc(activity.name)} / ${loc(activity.variants.find(v => sameVariant(variantValue(v), state.variant)) || state.variant)} · ${getSelectedModifierObjects().map(m => loc(m.label)).filter(Boolean).join(', ')}`;
+    const counterLabels = { anti_barrier: L('anti-barrera', 'anti-barrier'), anti_overload: L('anti-sobrecarga', 'anti-overload'), anti_unstoppable: L('anti-imparable', 'anti-unstoppable'), shield_match: L('escudos iguales', 'match game') };
+    const lines = [
+      build.name,
+      `${labelClass(build.class)} · ${labelSubclass(build.subclass)}`,
+      '',
+      `[${t('loadout')}]`,
+      ...(build.loadout || []).map(e => `${labelSlot(e.slot)}: ${e.item}`)
+    ];
+    const keyNames = (build.required || []).map(id => buildItemName(build, id)).filter(Boolean);
+    if (keyNames.length) lines.push('', `[${L('Equipo clave', 'Key gear')}]`, ...keyNames.map(n => `- ${n}`));
+    if (build.counters && build.counters.length) lines.push('', `${L('Contadores', 'Counters')}: ${build.counters.map(c => counterLabels[c] || c).join(', ')}`);
+    if (build.setBonus) lines.push('', `${t('setBonusWord')}: ${build.setBonus.name}${build.setBonus.pieces ? ` (${build.setBonus.pieces} ${t('piecesWord')})` : ''}${build.setBonus.description ? ` — ${build.setBonus.description}` : ''}`);
+    lines.push('', actLine, buildShareUrl(build.id));
+    const payload = {
+      name: build.name,
+      notes: lines.join('\n').slice(0, 1800),
+      equipped,
+      unequipped: [],
+      lastUpdatedAt: Date.now()
+    };
+    const classType = { 'Titán': 0, 'Cazador': 1, 'Hechicero': 2 }[build.class];
+    if (classType != null) payload.classType = classType;
+    return `https://app.destinyitemmanager.com/loadouts?loadout=${encodeURIComponent(JSON.stringify(payload))}`;
   }
 
   // Copia texto al portapapeles con fallback para navegadores/contextos sin Clipboard API.
@@ -1525,16 +1613,22 @@
     });
   }
 
-  // "Copiar build" ahora copia un enlace público (para DM) que abre esta build.
+  // Copiar enlace público de esta build / copiar enlace de DIM para importar.
   function copyBuild(id) {
     const b = byId(allBuilds(), id);
     if (!b) return;
     const link = buildShareUrl(b.id);
     copyText(link).then((ok) => {
-      statusEl.textContent = ok ? t('copied') : `${t('shareUnavailable')} ${link}`;
-      if (ok) {
-        setTimeout(() => { if (statusEl.textContent === t('copied')) statusEl.textContent = ''; }, 2500);
-      }
+      setOauthStatus(ok ? t('copied') : `${t('shareUnavailable')} ${link}`, !ok);
+    });
+  }
+
+  function copyBuildForDim(id) {
+    const b = byId(allBuilds(), id);
+    if (!b) return;
+    const link = buildDimUrl(b);
+    copyText(link).then((ok) => {
+      setOauthStatus(ok ? t('copiedDim') : `${t('shareUnavailable')} ${link}`, !ok);
     });
   }
 
@@ -1944,6 +2038,18 @@
     if (logoutBtn) logoutBtn.textContent = t('logout');
     if (importBtn) importBtn.textContent = (LANG==='en' ? 'Import inventory' : 'Importar inventario');
 
+    // Main page introductoria + footer
+    setText('#introSub', t('introSub'));
+    setText('#introF1', t('introF1'));
+    setText('#introF2', t('introF2'));
+    setText('#introF3', t('introF3'));
+    setText('#introEnterBtn', t('introEnter'));
+    setText('#introConnectBtn', t('introConnect'));
+    setText('#introNote', t('introNote'));
+    setText('#introSafety', LANG === 'en' ? 'Manual selection, no game memory reading.' : 'Selección manual, sin leer memoria del juego.');
+    setText('#footerNote', t('footerNote'));
+    setText('#footerIssues', t('footerIssues'));
+
     const safety = document.querySelector('.safety-note');
     if (safety) safety.textContent = (LANG==='en' ? 'Manual selection, no game memory reading.' : 'Selección manual, sin leer memoria del juego.');
 
@@ -2102,6 +2208,11 @@
       recommend();
       return;
     }
+    const copyDimBtn = e.target.closest('[data-copy-dim]');
+    if (copyDimBtn) {
+      copyBuildForDim(copyDimBtn.dataset.copyDim);
+      return;
+    }
     const copyBtn = e.target.closest('[data-copy]');
     if (copyBtn) {
       copyBuild(copyBtn.dataset.copy);
@@ -2167,6 +2278,16 @@
     recommend();
   });
 
+  function enterApp(openLogin = false) {
+    if (introScreen) introScreen.hidden = true;
+    if (appEl) appEl.hidden = false;
+    try { localStorage.setItem('d2-intro-seen', '1'); } catch { /* ignore */ }
+    window.scrollTo(0, 0);
+    if (openLogin) { startOAuth(); return; }
+    const target = document.getElementById('config-title');
+    if (target) { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+  }
+
   function applyCompact() {
     if (appEl) appEl.classList.toggle('compact', true);
   }
@@ -2211,6 +2332,10 @@
     flag.addEventListener('click', () => setLanguage(flag.dataset.lang));
   }
   if (loginBtn) loginBtn.addEventListener('click', () => startOAuth());
+  const introEnterBtn = $('introEnterBtn');
+  const introConnectBtn = $('introConnectBtn');
+  if (introEnterBtn) introEnterBtn.addEventListener('click', () => enterApp(false));
+  if (introConnectBtn) introConnectBtn.addEventListener('click', () => enterApp(true));
   if (logoutBtn) logoutBtn.addEventListener('click', disconnectOAuth);
   if (importBtn) importBtn.addEventListener('click', importInventory);
 
@@ -2347,7 +2472,8 @@
       id: it.id,
       name: catalogDisplayName(it),
       nameEn: it.bungieName || catalogDisplayName(it),
-      icon: '',
+      icon: it.icon || '',
+      hash: it.hash || null,
       metaText: meta.filter(Boolean).join(' · ')
     };
   }
@@ -2531,6 +2657,8 @@
     if (!abLoadoutRows) return;
     const wrap = document.createElement('div');
     wrap.className = 'admin-loadout-row';
+    if (row.id) wrap.dataset.abId = String(row.id);
+    if (row.icon) wrap.dataset.abIcon = String(row.icon);
     const current = ADMIN_SLOTS.includes(row.slot) ? row.slot : 'Arma';
     const opts = ADMIN_SLOTS.map(s => `<option value="${escapeAttr(s)}" ${s === current ? 'selected' : ''}>${escapeHtml(labelSlot(s))}</option>`).join('');
     wrap.innerHTML = `
@@ -2559,10 +2687,15 @@
 
   function collectAdminPayload() {
     const rows = abLoadoutRows ? Array.from(abLoadoutRows.querySelectorAll('.admin-loadout-row')) : [];
-    const loadout = rows.map(row => ({
-      slot: row.querySelector('[data-ab-slot]')?.value || 'Arma',
-      item: (row.querySelector('[data-ab-item]')?.value || '').trim()
-    })).filter(r => r.item);
+    const loadout = rows.map(row => {
+      const entry = {
+        slot: row.querySelector('[data-ab-slot]')?.value || 'Arma',
+        item: (row.querySelector('[data-ab-item]')?.value || '').trim()
+      };
+      if (row.dataset.abId) entry.id = row.dataset.abId;
+      if (row.dataset.abIcon) entry.icon = row.dataset.abIcon;
+      return entry;
+    }).filter(r => r.item);
     return {
       name: (abName?.value || '').trim(),
       author: (abAuthor?.value || '').trim(),
@@ -2573,8 +2706,8 @@
       counters: checkedValues('abCounters'),
       required: [...adminPickerState.required.selected.keys()],
       recommended: [...adminPickerState.recommended.selected.keys()],
-      requiredItems: [...adminPickerState.required.selected.values()].filter(it => it.id.startsWith('itm_')).map(it => ({ id: it.id, name: it.name, nameEn: it.nameEn || it.name, icon: it.icon || '' })),
-      recommendedItems: [...adminPickerState.recommended.selected.values()].filter(it => it.id.startsWith('itm_')).map(it => ({ id: it.id, name: it.name, nameEn: it.nameEn || it.name, icon: it.icon || '' })),
+      requiredItems: [...adminPickerState.required.selected.values()].filter(it => it.id.startsWith('itm_')).map(it => ({ id: it.id, name: it.name, nameEn: it.nameEn || it.name, icon: it.icon || '', hash: it.hash || 0 })),
+      recommendedItems: [...adminPickerState.recommended.selected.values()].filter(it => it.id.startsWith('itm_')).map(it => ({ id: it.id, name: it.name, nameEn: it.nameEn || it.name, icon: it.icon || '', hash: it.hash || 0 })),
       loadout,
       why: (abWhy?.value || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean),
       setBonusName: (abSetName?.value || '').trim(),
@@ -2844,6 +2977,16 @@
     const act = getActivity();
     state.variant = localizeVariant(act, urlVariant || variantValue(act.variants[0]));
     state.selectedMods = new Set(act.defaultModifiers);
+    const urlMods = url.searchParams.get('mods');
+    if (urlMods) {
+      const valid = new Set(MODS.map(m => m.id));
+      const parsed = urlMods.split(',').map(s => s.trim()).filter(id => valid.has(id) || /^mf_\d+$/.test(id));
+      if (parsed.length) state.selectedMods = new Set(parsed);
+    }
+    const urlClass = url.searchParams.get('class');
+    if (['Titán', 'Cazador', 'Hechicero'].includes(urlClass)) state.classFilter = urlClass;
+    const urlSubclass = url.searchParams.get('subclass');
+    if (['Solar', 'Arco', 'Vacío', 'Atadura', 'Estasis', 'Prismática'].includes(urlSubclass)) state.subclass = urlSubclass;
   }
   if (sharedId && byId(BUILDS, sharedId)) {
     state.sharedBuildId = sharedId;

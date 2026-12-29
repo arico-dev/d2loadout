@@ -5,14 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
   <title>Destiny 2 Build Advisor</title>
+  <meta name="description" content="Elegí la actividad y los modificadores antes de entrar a Destiny 2: build recomendada y checklist contra tu inventario real (API oficial de Bungie, solo lectura)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Destiny 2 Build Advisor" />
+  <meta property="og:title" content="Destiny 2 Build Advisor" />
+  <meta property="og:description" content="Build recomendada por actividad y modificadores, con checklist contra tu inventario real (solo lectura)." />
+  <meta property="og:url" content="https://destiny-build-overlay-mvp.vercel.app/" />
+  <meta property="og:image" content="https://destiny-build-overlay-mvp.vercel.app/assets/icon-512.png" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary" />
   <meta name="theme-color" content="#111315" />
+  <link rel="manifest" href="./assets/site.webmanifest" />
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png" />
   <link rel="icon" type="image/x-icon" href="./favicon.ico" sizes="32x32" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="app compact" id="app">
+  <section id="introScreen" class="intro-screen" aria-labelledby="introTitle">
+    <div class="intro-card">
+      <p class="kicker">Destiny 2</p>
+      <h1 id="introTitle" class="intro-title">Build Advisor</h1>
+      <p id="introSub" class="intro-sub">Elegí la actividad y los modificadores antes de entrar. Te mostramos la build recomendada y qué te falta de tu inventario real.</p>
+      <ul class="intro-features">
+        <li id="introF1">Actividad y modificadores antes de entrar a jugar</li>
+        <li id="introF2">Checklist contra tu inventario real (API oficial de Bungie, solo lectura)</li>
+        <li id="introF3">Sin leer memoria del juego, sin inyectar nada</li>
+      </ul>
+      <div class="intro-actions">
+        <button type="button" id="introEnterBtn" class="btn-small intro-primary">Ver builds</button>
+        <button type="button" id="introConnectBtn" class="btn-small intro-connect">Conectar con Bungie (opcional)</button>
+      </div>
+      <p id="introNote" class="intro-note">Podés entrar sin cuenta; conectar solo sirve para importar tu inventario.</p>
+      <p id="introSafety" class="intro-safety">Selección manual, sin leer memoria del juego.</p>
+    </div>
+  </section>
+  <div class="app compact" id="app" hidden>
     <header class="topbar">
       <div class="title-block">
         <p class="kicker">Destiny 2</p>
@@ -42,7 +72,6 @@
         <div class="panel-head">
           <h2 id="config-title">Actividad</h2>
           <div class="panel-head-right">
-            <p id="status" class="status" aria-live="polite"></p>
             <button id="resetBtn" class="text-btn" type="button">Restablecer todo</button>
           </div>
         </div>
@@ -151,14 +180,18 @@
             <p id="contextPill" class="context"></p>
           </div>
           <div class="view-tabs" role="tablist" aria-label="Vista">
-            <button type="button" class="view-tab active" data-view="recommended" role="tab" aria-selected="true" aria-controls="recommendations">Recomendadas</button>
-            <button type="button" class="view-tab" data-view="saved" role="tab" aria-selected="false" aria-controls="recommendations">Guardadas</button>
-            <button type="button" class="view-tab" data-view="popular" role="tab" aria-selected="false" aria-controls="recommendations">Populares</button>
+            <button type="button" id="tab-recommended" class="view-tab active" data-view="recommended" role="tab" aria-selected="true" aria-controls="recommendations">Recomendadas</button>
+            <button type="button" id="tab-saved" class="view-tab" data-view="saved" role="tab" aria-selected="false" aria-controls="recommendations">Guardadas</button>
+            <button type="button" id="tab-popular" class="view-tab" data-view="popular" role="tab" aria-selected="false" aria-controls="recommendations">Populares</button>
           </div>
         </div>
-        <div id="recommendations" class="recommendations" role="tabpanel" aria-labelledby="results-title" aria-live="polite"></div>
+        <div id="recommendations" class="recommendations" role="tabpanel" aria-labelledby="tab-recommended" aria-live="polite"></div>
       </section>
     </main>
+    <footer class="app-footer">
+      <span id="footerNote">Proyecto de fans, sin afiliación con Bungie.</span>
+      <a id="footerIssues" href="https://github.com/arico-dev/destiny-build-overlay-mvp/issues" target="_blank" rel="noopener noreferrer">Reportar un problema</a>
+    </footer>
   </div>
 
   <div id="adminModal" class="admin-modal" hidden>
@@ -309,6 +342,7 @@
     </div>
   </div>
 
+  <script src="./js/intro-boot.js"></script>
   <script src="./js/data.js"></script>
   <script src="./js/main.js"></script>
 </body>

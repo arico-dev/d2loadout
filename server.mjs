@@ -683,6 +683,8 @@ function normalizeAdminBuild(input, existing = null) {
     if (!item) continue;
     const entry = { slot: ADMIN_SLOTS.includes(row.slot) ? row.slot : 'Arma', item };
     if (row.id && SAFE_ID_RE.test(String(row.id))) entry.id = String(row.id);
+    const rowIcon = String(row.icon || '').trim().slice(0, 300);
+    if (rowIcon.startsWith('/common/') || /^https:\/\/www\.bungie\.net\//.test(rowIcon)) entry.icon = rowIcon;
     loadout.push(entry);
     if (loadout.length >= 12) break;
   }
@@ -717,7 +719,9 @@ function normalizeAdminBuild(input, existing = null) {
       let icon = String(raw.icon || '').trim().slice(0, 300);
       const iconOk = icon.startsWith('/common/') || /^https:\/\/www\.bungie\.net\//.test(icon);
       if (!iconOk) icon = '';
-      out.push({ id, name, ...(nameEn ? { nameEn } : {}), ...(icon ? { icon } : {}) });
+      const hashRaw = Number(raw.hash);
+      const hash = Number.isInteger(hashRaw) && hashRaw > 0 ? hashRaw : 0;
+      out.push({ id, name, ...(nameEn ? { nameEn } : {}), ...(icon ? { icon } : {}), ...(hash ? { hash } : {}) });
       if (out.length >= 12) break;
     }
     return out;
