@@ -837,6 +837,9 @@ summary:focus-visible {
 /* Responsive */
 @media (max-width: 980px) {
   .layout { grid-template-columns: 1fr; gap: 28px; }
+  /* .app.compact .layout gana por especificidad: sin esto, entre 641-980px
+     quedan dos columnas estrechas y las cards se parten palabra por palabra. */
+  .app.compact .layout { grid-template-columns: 1fr; }
   .topbar {
     position: sticky;
     top: 0;
@@ -850,7 +853,7 @@ summary:focus-visible {
     align-items: center;
     gap: 10px;
     position: sticky;
-    top: 68px;
+    top: 69px;
     z-index: 60;
     background: var(--bg-surface);
     border: 1px solid var(--line-subtle);
@@ -870,8 +873,15 @@ summary:focus-visible {
 }
 @media (max-width: 640px) {
   .app { padding: 16px 16px 24px; }
-  .topbar { align-items: flex-start; }
-  .user-name { max-width: 84px; overflow: hidden; text-overflow: ellipsis; }
+  /* Título en una fila y controles (idioma/sesión) en la siguiente a ancho
+     completo: en una sola fila no caben (desbordaba y cortaba el login). */
+  .topbar { align-items: flex-start; flex-wrap: wrap; gap: 8px 16px; }
+  .topbar-right { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .topbar-right .btn-small { font-size: 13px; }
+  .auth-slot { min-width: 0; }
+  .lang-flag { width: 26px; height: 20px; }
+  .user-name { max-width: 56px; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-activity { top: 112px; }
   h1 { font-size: 22px; }
   .field-grid { grid-template-columns: 1fr; gap: 0; }
   .field-grid .field { margin-bottom: 14px; }
@@ -881,6 +891,11 @@ summary:focus-visible {
   .columns { grid-template-columns: 1fr; gap: 18px; }
   .alt-summary { flex-direction: column; align-items: flex-start; gap: 4px; }
   .app.compact .layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  /* Con sesión iniciada + Admin, la fila de controles necesita este aire extra. */
+  .user-name { max-width: 40px; }
+  .lang-flag { width: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
@@ -1466,6 +1481,7 @@ h1 {
 
 /* Bloques de sección (Checklist, También te puede servir) */
 .section-block {
+  min-width: 0;
   padding: 18px 20px 20px;
   border: 1px solid var(--line-subtle);
   border-radius: 8px;
@@ -1611,6 +1627,7 @@ h1 {
   gap: 10px;
 }
 .alt-item {
+  min-width: 0;
   padding: 2px 14px 2px 16px;
   border-bottom: none;
   border-left: 3px solid var(--subclass-color);
@@ -1685,6 +1702,9 @@ h1 {
     align-items: flex-start;
     gap: 8px;
   }
+  /* En columna, el ítem flex-start no se clampea: sin esto, una razón larga
+     (nowrap) desborda el viewport en pantallas estrechas. */
+  .alt-main { max-width: 100%; }
 }
 
 /* ---- Admin: publicar builds ---- */
