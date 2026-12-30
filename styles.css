@@ -435,7 +435,8 @@ h1 {
   color: var(--text-soft);
 }
 .sheet-meta .sub-glyph { color: var(--c-strand); margin-right: 6px; vertical-align: 0; }
-.sheet-meta .sub-glyph svg { width: 16px; height: 16px; }
+.sheet-meta .sub-glyph svg,
+.sheet-meta .sub-glyph img { width: 18px; height: 18px; display: block; }
 .sheet-champs { display: flex; flex: 0 0 auto; gap: 5px; }
 .champ {
   display: inline-flex;
@@ -1888,8 +1889,9 @@ h1 { color: #f3e9d2; }
 /* Meta: clase y subclase coloreadas */
 .meta-line .meta-class { color: var(--class-color); font-weight: 500; }
 .meta-line .meta-subclass { color: var(--subclass-color); font-weight: 500; }
-.sub-glyph { display: inline-flex; align-items: center; margin-right: 5px; vertical-align: -3px; }
-.sub-glyph svg { width: 15px; height: 15px; display: block; }
+.sub-glyph { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -4px; }
+.sub-glyph svg,
+.sub-glyph img { width: 17px; height: 17px; display: block; }
 
 /* Badges de afinidad más vivos */
 .fit-badge.fit-good {

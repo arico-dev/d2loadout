@@ -1288,23 +1288,36 @@
     return m[sub] || 'any';
   }
 
-  // Glifos geométricos propios por subclase (formas elementales, sin assets de Bungie).
-  const SUBCLASS_GLYPHS = {
-    solar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
-    arc: '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 4 14 11 14 9 22 20 9 13 9"/></svg>',
-    void: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>',
-    strand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M7 3c-2.5 3 2.5 6 0 9s2.5 6 0 9"/><path d="M12 3c-2.5 3 2.5 6 0 9s2.5 6 0 9"/><path d="M17 3c-2.5 3 2.5 6 0 9s2.5 6 0 9"/></svg>',
-    stasis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M12 2v20M4 6l16 12M20 6L4 18"/></svg>',
-    prismatic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 3 21 20 3 20"/><path d="M12 3v17"/></svg>',
-    any: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 4 20 12 12 20 4 12"/></svg>'
+  // Iconos oficiales de subclase (manifest de Bungie, ítems de subclase).
+  // Prismática tiene un icono por clase; "A elección" no tiene icono oficial
+  // y conserva el rombo neutro.
+  const SUBCLASS_ICON_FILES = {
+    solar: 'solar.png',
+    arc: 'arc.png',
+    void: 'void.png',
+    stasis: 'stasis.png',
+    strand: 'strand.png'
   };
+  const SUBCLASS_ANY_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 4 20 12 12 20 4 12"/></svg>';
+
+  function subclassGlyphHtml(subKey, cls) {
+    if (subKey === 'any') return SUBCLASS_ANY_GLYPH;
+    let file = SUBCLASS_ICON_FILES[subKey];
+    if (subKey === 'prismatic') {
+      if (cls === 'Cazador' || cls === 'Hunter') file = 'prismatic-hunter.png';
+      else if (cls === 'Hechicero' || cls === 'Warlock') file = 'prismatic-warlock.png';
+      else file = 'prismatic-titan.png';
+    }
+    if (!file) return SUBCLASS_ANY_GLYPH;
+    return `<img src="./assets/subclasses/${file}" width="17" height="17" alt="" loading="lazy" decoding="async" />`;
+  }
 
   function buildMetaHtml(build) {
     const classKey = classColorKey(build.class);
     const subKey = subclassColorKey(build.subclass);
     const bits = [
       `<span class="meta-class" data-class-key="${escapeAttr(classKey)}">${escapeHtml(t('classWord'))}: ${escapeHtml(labelClass(build.class))}</span>`,
-      `<span class="meta-subclass" data-subclass-key="${escapeAttr(subKey)}"><span class="sub-glyph" aria-hidden="true">${SUBCLASS_GLYPHS[subKey] || SUBCLASS_GLYPHS.any}</span>${escapeHtml(t('subclassWord'))}: ${escapeHtml(labelSubclass(build.subclass))}</span>`
+      `<span class="meta-subclass" data-subclass-key="${escapeAttr(subKey)}"><span class="sub-glyph" aria-hidden="true">${subclassGlyphHtml(subKey, build.class)}</span>${escapeHtml(t('subclassWord'))}: ${escapeHtml(labelSubclass(build.subclass))}</span>`
     ];
     if (build.focus && build.focus.length) bits.push(`<span>${escapeHtml(build.focus.map(labelStyle).join(' · '))}</span>`);
     return `<div class="meta-line">${bits.join('')}</div>`;
