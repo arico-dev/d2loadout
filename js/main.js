@@ -99,11 +99,22 @@
       youLack: '(te falta)', savedByYou: 'Guardada por ti', saved: 'Guardada', save: 'Guardar',
       copied: 'Enlace copiado ✓', copy: 'Copiar enlace', watchVideo: 'Ver showcase', opensNewTab: 'se abre en pestaña nueva',
       copyDim: 'Para DIM', copyDimTitle: 'Copia un enlace de DIM para importar esta build en DIM (pegar en DIM → Importar loadout)', copiedDim: 'Build copiada para DIM — pegala en DIM (Importar loadout) y a jugar ✓',
-      introSub: 'Dejá de entrar sin saber qué te va a pedir el juego. Armás la build en 30 segundos, chequeás qué te falta contra tu inventario real y la llevás a DIM con un clic.',
-      introF1: '1. Elegí actividad y modificadores: Gran Maestro, incursión, mazmorra o Crisol, con campeones, amenazas y sobrecargas reales del manifest.',
-      introF2: '2. Revisá la recomendación y el checklist: qué cubre tu build, qué equipamiento te falta y alternativas de tu propio inventario.',
-      introF3: '3. Copiala a DIM y a jugar: un enlace listo para importar en Destiny Item Manager, con ítems, contadores y notas de la build.',
-      introEnter: 'Empezar ahora', introConnect: 'Conectar con Bungie (opcional)', introNote: 'Podés entrar sin cuenta; conectar con Bungie (solo lectura) solo sirve para importar tu inventario.',
+      landingKicker: 'Destiny 2 // Briefing de asalto',
+      landingTitle1: 'Entrá con', landingTitle2: 'la build', landingTitle3: 'puesta.',
+      landingLead: 'Elegí la actividad y sus modificadores. Build Advisor te dice qué build llevar, qué te falta según tu inventario y te deja el loadout listo para importar en DIM.',
+      landingCta: 'Elegí tu actividad', landingHow: 'Cómo funciona',
+      landingTrust: 'Sin cuenta para empezar · Inventario opcional y de solo lectura',
+      landingConnect: 'Conectar con Bungie',
+      step1Title: 'Elegí', step1Body: 'Ocaso Gran Maestro, raid, mazmorra o Crisol. Campeones y modificadores ya vienen cargados.',
+      step2Title: 'Chequeá', step2Body: 'Conectá tu inventario de Bungie (solo lectura) y mirá qué tenés y qué te falta.',
+      step3Title: 'Copiá', step3Body: 'Un clic y el loadout queda listo para DIM, con ítems, notas y link para tu escuadra.',
+      handoffText: 'El advisor está acá abajo. Sin cuenta, sin instalar nada.', handoffCta: 'Abrir el advisor',
+      pvTag: 'Vista previa', pvActivity: 'Ocaso Gran Maestro', pvMods: '6 modificadores',
+      pvStatus: 'Recomendada', pvTitle: 'Titán Atadura · Banner of War', pvMeta: 'Titán · Atadura',
+      pvLoadoutLabel: 'Equipo clave', pvItem1: 'Síntoceps', pvItemSlot1: 'Exótico', pvItem2: 'Terminadeseos', pvItemSlot2: 'Arma',
+      pvChecklistLabel: 'Checklist', pvCheck1: 'Tenés Síntoceps', pvCheck2: 'Falta Terminadeseos', pvCheck3: 'Cubre anti-barrera e imparable',
+      pvDim: 'Listo para DIM', pvCopy: 'Copiar a DIM',
+      pvCaption: 'Vista previa de una build recomendada para Ocaso Gran Maestro: Titán Atadura, Banner of War, con Síntoceps y Terminadeseos. La checklist marca el equipo que tenés y el que te falta.',
       footerNote: 'Proyecto de fans, sin afiliación con Bungie.', footerDim: 'DIM es marca de Destiny Item Manager.', footerIssues: 'Reportar un problema',
       setBonusWord: 'Set bonus', piecesWord: 'piezas',
       copyTitle: 'Copia un enlace para compartir esta build por DM',
@@ -270,11 +281,22 @@
       youLack: '(missing)', savedByYou: 'Saved by you', saved: 'Saved', save: 'Save',
       copied: 'Link copied ✓', copy: 'Copy link', watchVideo: 'Watch showcase', opensNewTab: 'opens in a new tab',
       copyDim: 'For DIM', copyDimTitle: 'Copy a DIM link to import this build in DIM (paste in DIM → Import loadout)', copiedDim: 'Build copied for DIM — paste it in DIM (Import loadout) and jump in ✓',
-      introSub: 'Stop loading in without knowing what the game will throw at you. Build your loadout in 30 seconds, check it against your real inventory, and take it to DIM in one click.',
-      introF1: '1. Pick activity and modifiers: Grandmaster, raid, dungeon or Crucible, with real champions, threats and surges from the manifest.',
-      introF2: '2. Review the recommendation and checklist: what your build covers, what gear you are missing, and alternatives from your own inventory.',
-      introF3: '3. Copy it to DIM and play: one link ready to import into Destiny Item Manager, with items, counters and build notes.',
-      introEnter: 'Get started', introConnect: 'Connect with Bungie (optional)', introNote: 'You can browse without an account; connecting with Bungie (read-only) only imports your inventory.',
+      landingKicker: 'Destiny 2 // Mission briefing',
+      landingTitle1: 'Walk in with', landingTitle2: 'the build', landingTitle3: 'ready.',
+      landingLead: 'Pick your activity and modifiers. Build Advisor tells you what to run, what you\'re missing from your real inventory, and hands you a loadout ready to import into DIM.',
+      landingCta: 'Pick your activity', landingHow: 'How it works',
+      landingTrust: 'No account to start · Optional read-only inventory',
+      landingConnect: 'Connect with Bungie',
+      step1Title: 'Pick', step1Body: 'Grandmaster Nightfall, raid, dungeon or Crucible. Champions and modifiers come preloaded.',
+      step2Title: 'Check', step2Body: 'Connect your Bungie inventory (read-only) and see what you own and what you\'re missing.',
+      step3Title: 'Copy', step3Body: 'One click sets the loadout up for DIM, with items, notes and a link for your fireteam.',
+      handoffText: 'The advisor is right below. No account, nothing to install.', handoffCta: 'Open the advisor',
+      pvTag: 'Preview', pvActivity: 'Grandmaster Nightfall', pvMods: '6 modifiers',
+      pvStatus: 'Recommended', pvTitle: 'Strand Titan · Banner of War', pvMeta: 'Titan · Strand',
+      pvLoadoutLabel: 'Key gear', pvItem1: 'Synthoceps', pvItemSlot1: 'Exotic', pvItem2: 'Wish-Ender', pvItemSlot2: 'Weapon',
+      pvChecklistLabel: 'Checklist', pvCheck1: 'You have Synthoceps', pvCheck2: 'Missing: Wish-Ender', pvCheck3: 'Covers anti-barrier & unstoppable',
+      pvDim: 'DIM-ready', pvCopy: 'Copy to DIM',
+      pvCaption: 'Preview of a recommended build for Grandmaster Nightfall: Strand Titan, Banner of War, with Synthoceps and Wish-Ender. The checklist shows gear you have and gear you are missing.',
       footerNote: 'Fan project, not affiliated with Bungie.', footerDim: 'DIM is a trademark of Destiny Item Manager.', footerIssues: 'Report an issue',
       setBonusWord: 'Set bonus', piecesWord: 'pieces',
       copyTitle: 'Copy a link to share this build in a DM',
@@ -2036,15 +2058,44 @@
     if (logoutBtn) logoutBtn.textContent = t('logout');
     if (importBtn) importBtn.textContent = (LANG==='en' ? 'Import inventory' : 'Importar inventario');
 
-    // Main page introductoria + footer
-    setText('#introSub', t('introSub'));
-    setText('#introF1', t('introF1'));
-    setText('#introF2', t('introF2'));
-    setText('#introF3', t('introF3'));
-    setText('#introEnterBtn', t('introEnter'));
-    setText('#introConnectBtn', t('introConnect'));
-    setText('#introNote', t('introNote'));
-    setText('#introSafety', LANG === 'en' ? 'Manual selection, no game memory reading.' : 'Selección manual, sin leer memoria del juego.');
+    // Landing "Briefing de asalto" + dossier de vista previa + footer
+    setText('#landingKicker', t('landingKicker'));
+    setText('#landingTitle1', t('landingTitle1'));
+    setText('#landingTitle2', t('landingTitle2'));
+    setText('#landingTitle3', t('landingTitle3'));
+    setText('#landingLead', t('landingLead'));
+    setText('#landingCtaLabel', t('landingCta'));
+    setText('#landingCtaLabel2', t('handoffCta'));
+    setText('#landingHow', t('landingHow'));
+    setText('#landingTrust', t('landingTrust'));
+    setText('#step1Title', t('step1Title'));
+    setText('#step1Body', t('step1Body'));
+    setText('#step2Title', t('step2Title'));
+    setText('#step2Body', t('step2Body'));
+    setText('#step3Title', t('step3Title'));
+    setText('#step3Body', t('step3Body'));
+    setText('#introConnectBtn', t('landingConnect'));
+    setText('#handoffText', t('handoffText'));
+    setText('#pvTag', t('pvTag'));
+    setText('#pvActivity', t('pvActivity'));
+    setText('#pvMods', t('pvMods'));
+    setText('#pvStatus', t('pvStatus'));
+    setText('#pvTitle', t('pvTitle'));
+    setText('#pvMeta', t('pvMeta'));
+    setText('#pvLoadoutLabel', t('pvLoadoutLabel'));
+    setText('#pvItem1', t('pvItem1'));
+    setText('#pvItemSlot1', t('pvItemSlot1'));
+    setText('#pvItem2', t('pvItem2'));
+    setText('#pvItemSlot2', t('pvItemSlot2'));
+    setText('#pvChecklistLabel', t('pvChecklistLabel'));
+    setText('#pvCheck1', t('pvCheck1'));
+    setText('#pvCheck2', t('pvCheck2'));
+    setText('#pvCheck3', t('pvCheck3'));
+    setText('#pvDim', t('pvDim'));
+    setText('#pvCopy', t('pvCopy'));
+    setText('#previewCaption', t('pvCaption'));
+    const landingStepsList = document.getElementById('landingSteps');
+    if (landingStepsList) landingStepsList.setAttribute('aria-label', t('landingHow'));
     setText('#footerNote', t('footerNote'));
     setText('#footerDim', t('footerDim'));
     setText('#footerIssues', t('footerIssues'));
@@ -2272,15 +2323,31 @@
     recommend();
   });
 
+  function prefersReducedMotion() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+  }
+
   function enterApp(openLogin = false) {
-    const app = document.getElementById('app');
-    if (app) app.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (openLogin) { startOAuth(); return; }
-    const target = document.getElementById('config-title');
-    if (target) {
-      target.setAttribute('tabindex', '-1');
-      setTimeout(() => target.focus({ preventScroll: true }), 450);
+    const app = document.getElementById('app');
+    const reduce = prefersReducedMotion();
+    // En móvil la barra superior queda fija: el advisor se alinea justo debajo
+    // para no dejar un resto cortado de la landing sobre la app.
+    let narrow = false;
+    try { narrow = window.matchMedia('(max-width: 980px)').matches; } catch {}
+    if (app) {
+      let targetY = app.getBoundingClientRect().top + window.scrollY;
+      if (narrow) {
+        const bar = document.querySelector('.topbar');
+        const barH = bar ? bar.getBoundingClientRect().height : 0;
+        targetY = Math.max(0, targetY - barH - 8);
+      }
+      window.scrollTo({ top: targetY, behavior: reduce ? 'auto' : 'smooth' });
     }
+    // En móvil los resultados (con el selector de actividad espejo) van arriba
+    // y los controles quedan debajo: el foco acompaña lo que se ve en pantalla.
+    const target = narrow ? document.getElementById('activitySelectMini') : document.getElementById('activitySelect');
+    if (target) setTimeout(() => target.focus({ preventScroll: true }), reduce ? 0 : 480);
   }
 
   function applyCompact() {
@@ -2328,8 +2395,10 @@
   }
   if (loginBtn) loginBtn.addEventListener('click', () => startOAuth());
   const introEnterBtn = $('introEnterBtn');
+  const introEnterBtn2 = $('introEnterBtn2');
   const introConnectBtn = $('introConnectBtn');
   if (introEnterBtn) introEnterBtn.addEventListener('click', () => enterApp(false));
+  if (introEnterBtn2) introEnterBtn2.addEventListener('click', () => enterApp(false));
   if (introConnectBtn) introConnectBtn.addEventListener('click', () => enterApp(true));
   if (logoutBtn) logoutBtn.addEventListener('click', disconnectOAuth);
   if (importBtn) importBtn.addEventListener('click', importInventory);

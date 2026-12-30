@@ -4,20 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>Destiny 2 Build Advisor</title>
-  <meta name="description" content="Elegí la actividad y los modificadores antes de entrar a Destiny 2: build recomendada y checklist contra tu inventario real (API oficial de Bungie, solo lectura)." />
+  <title>Destiny 2 Build Advisor — builds listas para DIM</title>
+  <meta name="description" content="Elegí actividad y modificadores en Destiny 2: build recomendada, checklist contra tu inventario de Bungie (solo lectura) y loadout listo para importar en DIM." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Destiny 2 Build Advisor" />
-  <meta property="og:title" content="Destiny 2 Build Advisor" />
-  <meta property="og:description" content="Build recomendada por actividad y modificadores, con checklist contra tu inventario real (solo lectura)." />
+  <meta property="og:title" content="Destiny 2 Build Advisor — Entrá con la build puesta" />
+  <meta property="og:description" content="Elegí actividad y modificadores: build recomendada, checklist contra tu inventario y loadout listo para importar en DIM." />
   <meta property="og:url" content="https://destiny-build-overlay-mvp.vercel.app/" />
-  <meta property="og:image" content="https://destiny-build-overlay-mvp.vercel.app/assets/icon-512.png" />
+  <meta property="og:image" content="https://destiny-build-overlay-mvp.vercel.app/assets/og-card.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Build Advisor: entrá con la build puesta. Vista previa de una build de Destiny 2 lista para DIM." />
   <meta property="og:locale" content="es_MX" />
   <meta property="og:locale:alternate" content="es_ES" />
   <meta property="og:locale:alternate" content="en_US" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="theme-color" content="#111315" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Destiny 2 Build Advisor — Entrá con la build puesta" />
+  <meta name="twitter:description" content="Build recomendada por actividad y modificadores, checklist contra tu inventario y loadout listo para DIM." />
+  <meta name="twitter:image" content="https://destiny-build-overlay-mvp.vercel.app/assets/og-card.png" />
+  <meta name="theme-color" content="#0c1116" />
   <link rel="manifest" href="./assets/site.webmanifest" />
+  <link rel="preconnect" href="https://www.bungie.net" />
   <link rel="preload" href="./assets/fonts/rajdhani-700-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/rajdhani-600-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png" />
@@ -26,29 +34,14 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <section id="introScreen" class="intro-screen" aria-labelledby="introTitle">
-    <div class="intro-card">
-      <p class="kicker">Destiny 2</p>
-      <p id="introTitle" class="intro-title">Build Advisor</p>
-      <p id="introSub" class="intro-sub">Dejá de entrar sin saber qué te va a pedir el juego. Armás la build en 30 segundos, chequeás qué te falta contra tu inventario real y la llevás a DIM con un clic.</p>
-      <ul class="intro-features">
-        <li id="introF1">1. Elegí actividad y modificadores: Gran Maestro, incursión, mazmorra o Crisol, con campeones, amenazas y sobrecargas reales del manifest.</li>
-        <li id="introF2">2. Revisá la recomendación y el checklist: qué cubre tu build, qué equipamiento te falta y alternativas de tu propio inventario.</li>
-        <li id="introF3">3. Copiala a DIM y a jugar: un enlace listo para importar en Destiny Item Manager, con ítems, contadores y notas de la build.</li>
-      </ul>
-      <div class="intro-actions">
-        <button type="button" id="introEnterBtn" class="btn-small intro-primary">Empezar ahora</button>
-        <button type="button" id="introConnectBtn" class="btn-small intro-connect">Conectar con Bungie (opcional)</button>
-      </div>
-      <p id="introNote" class="intro-note">Podés entrar sin cuenta; conectar con Bungie (solo lectura) solo sirve para importar tu inventario.</p>
-      <p id="introSafety" class="intro-safety">Selección manual, sin leer memoria del juego.</p>
-    </div>
-  </section>
-  <div class="app compact" id="app">
-    <header class="topbar">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="title-block">
-        <p class="kicker">Destiny 2</p>
-        <h1>Build Advisor</h1>
+        <img class="brand-mark" src="./assets/icon-512.png" alt="" width="36" height="36" />
+        <div class="title-text">
+          <p class="kicker">Destiny 2</p>
+          <h1>Build Advisor</h1>
+        </div>
       </div>
       <div class="topbar-right">
         <div class="lang-switch" role="group" aria-label="Idioma / Language">
@@ -65,8 +58,145 @@
         </span>
         <button type="button" id="adminOpenBtn" class="btn-small admin-open-btn" hidden>Admin</button>
       </div>
-    </header>
+    </div>
+  </header>
 
+  <section id="introScreen" class="landing" aria-labelledby="landingTitle">
+    <div class="landing-inner">
+      <div class="landing-hero">
+        <div class="landing-copy">
+          <p class="landing-kicker" id="landingKicker">Destiny 2 // Briefing de asalto</p>
+          <h2 class="landing-title" id="landingTitle">
+            <span class="title-line" id="landingTitle1">Entrá con</span>
+            <span class="title-line" id="landingTitle2">la build</span>
+            <span class="title-line landing-title-accent" id="landingTitle3">puesta.</span>
+          </h2>
+          <p class="landing-lead" id="landingLead">Elegí la actividad y sus modificadores. Build Advisor te dice qué build llevar, qué te falta según tu inventario y te deja el loadout listo para importar en DIM.</p>
+          <div class="landing-actions">
+            <button type="button" id="introEnterBtn" class="landing-cta">
+              <span class="landing-cta-face">
+                <span id="landingCtaLabel">Elegí tu actividad</span>
+                <svg class="cta-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/></svg>
+              </span>
+            </button>
+            <a class="landing-link" id="landingHow" href="#landingSteps">Cómo funciona</a>
+          </div>
+          <p class="landing-trust" id="landingTrust">Sin cuenta para empezar · Inventario opcional y de solo lectura</p>
+        </div>
+
+        <figure class="build-preview" role="img" aria-labelledby="previewCaption">
+          <div class="build-sheet" aria-hidden="true">
+            <div class="sheet-rail">
+              <span class="sheet-tag" id="pvTag">Vista previa</span>
+              <span class="sheet-rail-right">
+                <span id="pvActivity">Ocaso Gran Maestro</span>
+                <span class="sheet-sep">/</span>
+                <span id="pvMods">6 modificadores</span>
+              </span>
+            </div>
+            <div class="sheet-main">
+              <div class="sheet-head">
+                <div class="sheet-headline">
+                  <p class="sheet-status" id="pvStatus">Recomendada</p>
+                  <p class="sheet-title" id="pvTitle">Titán Atadura · Banner of War</p>
+                  <p class="sheet-meta">
+                    <span class="sub-glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><path d="M7 3c-2.5 3 2.5 6 0 9s2.5 6 0 9"/><path d="M12 3c-2.5 3 2.5 6 0 9s2.5 6 0 9"/><path d="M17 3c-2.5 3 2.5 6 0 9s2.5 6 0 9"/></svg></span>
+                    <span id="pvMeta">Titán · Atadura</span>
+                  </p>
+                </div>
+                <div class="sheet-champs">
+                  <span class="champ"><img src="./assets/barrier.png" width="28" height="28" alt="" /></span>
+                  <span class="champ"><img src="./assets/overload.png" width="28" height="28" alt="" /></span>
+                  <span class="champ"><img src="./assets/unstoppable.png" width="28" height="28" alt="" /></span>
+                </div>
+              </div>
+
+              <div class="sheet-section">
+                <p class="sheet-label" id="pvLoadoutLabel">Equipo clave</p>
+                <div class="sheet-gear">
+                  <div class="gear-tile">
+                    <span class="gear-icon"><img src="https://www.bungie.net/common/destiny2_content/icons/9f51bbad83aeb142eb56d9faf7440662.jpg" width="44" height="44" alt="" /></span>
+                    <span class="gear-text">
+                      <span class="gear-name" id="pvItem1">Síntoceps</span>
+                      <span class="gear-slot" id="pvItemSlot1">Exótico</span>
+                    </span>
+                  </div>
+                  <div class="gear-tile">
+                    <span class="gear-icon"><img src="https://www.bungie.net/common/destiny2_content/icons/8e5d7a68305a0d1e53ccade9398c7e8b.jpg" width="44" height="44" alt="" /></span>
+                    <span class="gear-text">
+                      <span class="gear-name" id="pvItem2">Terminadeseos</span>
+                      <span class="gear-slot" id="pvItemSlot2">Arma</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sheet-section">
+                <p class="sheet-label" id="pvChecklistLabel">Checklist</p>
+                <ul class="sheet-checks">
+                  <li class="is-have">
+                    <span class="check-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 8.5L6.5 12L13 4.5"/></svg></span>
+                    <span id="pvCheck1">Tenés Síntoceps</span>
+                  </li>
+                  <li class="is-miss">
+                    <span class="check-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3.5 8h9"/></svg></span>
+                    <span id="pvCheck2">Falta Terminadeseos</span>
+                  </li>
+                  <li class="is-have">
+                    <span class="check-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 8.5L6.5 12L13 4.5"/></svg></span>
+                    <span id="pvCheck3">Cubre anti-barrera e imparable</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="sheet-foot">
+                <span class="sheet-dim"><img src="./assets/dim-icon.png" width="18" height="18" alt="" /><span id="pvDim">Listo para DIM</span></span>
+                <span class="sheet-copy"><span id="pvCopy">Copiar a DIM</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 12h13M12.5 5.5L19 12l-6.5 6.5"/></svg></span>
+              </div>
+            </div>
+          </div>
+          <figcaption class="sr-only" id="previewCaption">Vista previa de una build recomendada para Ocaso Gran Maestro: Titán Atadura, Banner of War, con Síntoceps y Terminadeseos. La checklist marca el equipo que tenés y el que te falta.</figcaption>
+        </figure>
+      </div>
+
+      <ol class="landing-steps" id="landingSteps" aria-label="Cómo funciona">
+        <li class="landing-step">
+          <span class="step-num" aria-hidden="true">01</span>
+          <div class="step-body">
+            <h3 class="step-title" id="step1Title">Elegí</h3>
+            <p class="step-text" id="step1Body">Ocaso Gran Maestro, raid, mazmorra o Crisol. Campeones y modificadores ya vienen cargados.</p>
+          </div>
+        </li>
+        <li class="landing-step">
+          <span class="step-num" aria-hidden="true">02</span>
+          <div class="step-body">
+            <h3 class="step-title" id="step2Title">Chequeá</h3>
+            <p class="step-text" id="step2Body">Conectá tu inventario de Bungie (solo lectura) y mirá qué tenés y qué te falta.</p>
+            <button type="button" id="introConnectBtn" class="step-link">Conectar con Bungie</button>
+          </div>
+        </li>
+        <li class="landing-step">
+          <span class="step-num" aria-hidden="true">03</span>
+          <div class="step-body">
+            <h3 class="step-title" id="step3Title">Copiá</h3>
+            <p class="step-text" id="step3Body">Un clic y el loadout queda listo para DIM, con ítems, notas y link para tu escuadra.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="landing-handoff">
+        <p class="handoff-text" id="handoffText">El advisor está acá abajo. Sin cuenta, sin instalar nada.</p>
+        <button type="button" id="introEnterBtn2" class="landing-cta landing-cta-outline">
+          <span class="landing-cta-face">
+            <span id="landingCtaLabel2">Abrir el advisor</span>
+            <svg class="cta-arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="app compact" id="app">
     <p id="authStatus" class="help-text api-status auth-status" aria-live="polite" hidden></p>
 
     <main class="layout">
