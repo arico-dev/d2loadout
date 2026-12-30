@@ -403,16 +403,14 @@ h1 {
 .sheet-rail-right { display: inline-flex; align-items: center; gap: 7px; }
 .sheet-sep { color: var(--line); }
 .sheet-main { padding: 16px 16px 14px; }
-.sheet-head {
+.sheet-head-top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
+  margin-bottom: 7px;
 }
-.sheet-headline { flex: 1 1 230px; min-width: 0; }
 .sheet-status {
-  margin-bottom: 5px;
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 700;
@@ -438,7 +436,7 @@ h1 {
 }
 .sheet-meta .sub-glyph { color: var(--c-strand); margin-right: 6px; vertical-align: 0; }
 .sheet-meta .sub-glyph svg { width: 16px; height: 16px; }
-.sheet-champs { display: flex; flex: 0 0 auto; gap: 5px; padding-top: 3px; }
+.sheet-champs { display: flex; flex: 0 0 auto; gap: 5px; }
 .champ {
   display: inline-flex;
   align-items: center;
@@ -494,7 +492,7 @@ h1 {
 .gear-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .gear-name {
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: clamp(15px, 1.7vw, 17px);
   font-weight: 700;
   line-height: 1.1;
   color: var(--text);
@@ -713,7 +711,6 @@ h1 {
   .sheet-rail { padding: 9px 12px; font-size: 11px; }
   .sheet-main { padding: 14px 12px 12px; }
   .sheet-title { font-size: 23px; }
-  .sheet-champs { padding-top: 0; }
   .sheet-checks li { font-size: 12.5px; }
   .landing-steps { margin-top: 26px; scroll-margin-top: 130px; }
   .step-num { font-size: 30px; }
@@ -726,6 +723,7 @@ h1 {
 @media (max-width: 480px) {
   /* En pantallas angostas los ítems van en una columna para no truncar nombres */
   .sheet-gear { grid-template-columns: 1fr; }
+  .gear-name { font-size: 17px; }
 }
 
 /* Footer */
