@@ -609,13 +609,12 @@
 
   function saveState() {
     try {
+      // Solo preferencias de la UI. El inventario importado y el perfil de Bungie
+      // son datos de la sesión y nunca se escriben en localStorage.
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         activityId: state.activityId,
         variant: state.variant,
         selectedMods: [...state.selectedMods],
-        inventory: state.inventory,
-        selected: [...state.selected],
-        bungieProfile: state.bungieProfile,
         style: state.style,
         classFilter: state.classFilter,
         subclass: state.subclass,
@@ -637,21 +636,6 @@
       state.variant = localizeVariant(activity, p.variant);
       const modIds = new Set(MODS.map(m => m.id));
       state.selectedMods = new Set((p.selectedMods || []).filter(id => modIds.has(id) || /^mf_\d+$/.test(String(id))));
-      state.inventory = Array.isArray(p.inventory) ? p.inventory.map(normalizeInventoryItem).filter(Boolean) : [];
-      const invHashes = new Set(state.inventory.map(it => String(it.hash)));
-      state.selected = new Set((Array.isArray(p.selected) ? p.selected : []).map(String).filter(h => invHashes.has(h)));
-      if (p.bungieProfile && typeof p.bungieProfile === 'object' && p.bungieProfile.displayName) {
-        state.bungieProfile = {
-          displayName: String(p.bungieProfile.displayName),
-          membershipId: p.bungieProfile.membershipId || null,
-          lastImport: Number(p.bungieProfile.lastImport) || null,
-          characters: Number(p.bungieProfile.characters) || 0,
-          totalItems: Number(p.bungieProfile.totalItems) || 0
-        };
-      }
-      // El inventario guardado puede venir de una versión anterior con materiales:
-      // normalizeInventoryItem ya los descartó, así que mantenemos el total coherente.
-      if (state.bungieProfile) state.bungieProfile.totalItems = state.inventory.length;
       const styles = ['balanced', 'survivability', 'dps', 'adclear', 'support'];
       state.style = styles.includes(p.style) ? p.style : 'balanced';
       const classFilters = ['all', 'Titán', 'Cazador', 'Hechicero'];
@@ -665,14 +649,13 @@
       const buildIds = new Set(BUILDS.map(b => b.id));
       // Los ids "admin_..." pueden referirse a builds publicadas que aún no se han cargado.
       state.liked = new Set((p.liked || []).filter(id => buildIds.has(id) || /^admin_[a-z0-9_]+$/i.test(String(id))));
-      if (state.inventory.length) {
-        recomputeOwned();
-      } else {
-        const catalogIds = new Set(INVENTORY_ITEMS.map(i => i.id));
-        const legacy = (Array.isArray(p.owned) ? p.owned : []).filter(id => catalogIds.has(id));
-        if (legacy.length) state.owned = new Set(legacy);
-        else state.owned = state.bungieProfile ? new Set() : new Set(catalogIds);
-      }
+      // Versiones anteriores guardaban inventario, perfil y selección en
+      // localStorage. Se descartan y se reescribe solo con preferencias.
+      if ('inventory' in p || 'bungieProfile' in p || 'selected' in p) saveState();
+      const catalogIds = new Set(INVENTORY_ITEMS.map(i => i.id));
+      const legacy = (Array.isArray(p.owned) ? p.owned : []).filter(id => catalogIds.has(id));
+      if (legacy.length) state.owned = new Set(legacy);
+      else state.owned = new Set(catalogIds);
     } catch { /* ignore */ }
   }
 
@@ -1831,10 +1814,11 @@
       if (data.connected) {
         setOauthStatus(t('oauthReady', data.displayName || 'Guardian'));
         migrateLocalLikes();
-      } else if (data.needsReauth) {
-        setOauthStatus(t('oauthExpired', data.displayName || 'Guardian'), true);
       } else {
-        setOauthStatus('');
+        // Sin sesión activa no se conserva inventario importado en memoria.
+        clearInventoryState();
+        if (data.needsReauth) setOauthStatus(t('oauthExpired', data.displayName || 'Guardian'), true);
+        else setOauthStatus('');
       }
       return data;
     } catch (err) {
@@ -1948,7 +1932,11 @@
       if (!res.ok) {
         if (res.status === 401 || data?.error === 'reauth' || data?.needsReauth) {
           needsReauth = true;
-          const name = state.bungieProfile?.displayName || '';
+          const name = state.bungieProfile?.displayName || data?.displayName || '';
+          // La sesión de Bungie ya no es válida: no conservar inventario importado
+          // y volver la barra superior al estado desconectado.
+          clearInventoryState();
+          applyOAuthStatusToAdmin({ connected: false, needsReauth: true, isAdmin: false, displayName: name });
           setOauthStatus(name ? t('oauthRevoked', name) : t('oauthExpired', 'Bungie'), true);
           if (importBtn) importBtn.disabled = true;
           return;
@@ -1957,6 +1945,8 @@
       }
       applyProfile(data);
       imported = true;
+      // La sesión sigue activa: permitir reimportar si el inventario cambió.
+      if (importBtn) importBtn.disabled = false;
       const name = data?.account?.displayName || data?.displayName || state.bungieProfile?.displayName || 'Guardian';
       setOauthStatus(t('oauthOk', name, state.inventory.length || data?.ownedItems?.length || 0));
       migrateLocalLikes();
@@ -1976,8 +1966,10 @@
     }
   }
 
-  async function disconnectOAuth() {
-    try { await fetch('/api/oauth/logout', { method: 'POST' }); } catch {}
+  // El inventario importado y el perfil de Bungie son datos de la sesión: al
+  // cerrarse o invalidarse la sesión se descartan de la memoria y de la UI.
+  function clearInventoryState() {
+    const hadInventory = state.inventory.length > 0 || !!state.bungieProfile || state.selected.size > 0;
     state.bungieProfile = null;
     state.inventory = [];
     state.selected = new Set();
@@ -1985,10 +1977,18 @@
     state.invQuery = '';
     state.invFilter = 'all';
     if (inventorySearch) inventorySearch.value = '';
+    if (!hadInventory) return;
     renderInventory();
     updateInventoryMeta();
     recommend();
-    saveState();
+  }
+
+  async function disconnectOAuth() {
+    try { await fetch('/api/oauth/logout', { method: 'POST' }); } catch {}
+    clearInventoryState();
+    renderInventory();
+    updateInventoryMeta();
+    recommend();
     if (importBtn) importBtn.disabled = true;
     setOauthStatus(t('disconnected'));
     // Al cerrar la sesión OAuth también se oculta el acceso de admin.
@@ -2846,6 +2846,12 @@
     adminGateReason = reason === 'forbidden' ? 'forbidden' : (reason === 'error' ? 'error' : 'reauth');
     if (adminOpenBtn) adminOpenBtn.hidden = true;
     if (adminGateText) adminGateText.textContent = adminGateMessage(adminGateReason);
+    // Un 401 implica sesión vencida: descartar el inventario importado y
+    // volver la barra superior al estado desconectado.
+    if (reason === 'reauth') {
+      clearInventoryState();
+      updateAuthUI({ connected: false });
+    }
     resetAdminForm();
     showAdminLogin();
     setAdminStatus(adminLoginStatus, message || '', true);
@@ -2958,14 +2964,9 @@
   });
   if (adminRetryBtn) adminRetryBtn.addEventListener('click', () => { retryAdminGate(); });
   if (adminLogoutBtn) adminLogoutBtn.addEventListener('click', async () => {
-    try { await fetch('/api/oauth/logout', { method: 'POST' }); } catch { /* ignore */ }
-    adminAuthorized = false;
-    adminGateReason = 'reauth';
-    if (adminOpenBtn) adminOpenBtn.hidden = true;
+    await disconnectOAuth();
     resetAdminForm();
     closeAdmin();
-    setOauthStatus(t('disconnected'));
-    refreshOAuthStatus().catch(() => {});
   });
   initAdminPickers();
   if (adminBuildForm) {
@@ -3099,6 +3100,15 @@
       || (state.bungieProfile?.membershipId && st?.membershipId && state.bungieProfile.membershipId !== st.membershipId)));
     if (needsImport && st && st.connected) importInventory();
     else updateInventoryMeta();
+  });
+
+  // Si la pestaña vuelve a primer plano o se restaura desde bfcache, revalidamos
+  // la sesión: una sesión cerrada o vencida descarta el inventario importado.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshOAuthStatus().catch(() => {});
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) refreshOAuthStatus().catch(() => {});
   });
 
   // Keep manifest icons in sync is not necessary; inventory uses manifest-provided icons.
