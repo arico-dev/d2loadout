@@ -12,7 +12,7 @@ Diseñado para ser seguro: **no lee memoria del juego, no se inyecta, no automat
 - Pestañas Recomendadas / Guardadas / Populares.
 - Favoritos con conteo compartido entre usuarios: el ranking de Populares se basa en los votos reales guardados en el servidor.
 - Conexión opcional con tu cuenta de Bungie (solo lectura) para importar tu inventario real de armas y armaduras, con filtros Todo / Armas / Exóticos / Armadura.
-- Enlaces compartidos de builds (`?build=...&activity=...&variant=...`).
+- Enlaces compartidos de builds (`/app?build=...&activity=...&variant=...`); los enlaces viejos en `/` redirigen solos.
 - Panel de admin para publicar builds propias, oculto para usuarios normales: solo se muestra a cuentas autorizadas en el servidor (el servidor responde 401/403 en cualquier otro caso).
 
 ## Arquitectura
@@ -21,8 +21,11 @@ La aplicación se ejecuta en Vercel y guarda builds, lista de cuentas autorizada
 
 ## Archivos
 
-- `index.html` – UI
+- `index.html` – landing pública (`/`); redirige a `/app` si la sesión de Bungie está activa
+- `app.html` – UI del advisor (`/app`)
 - `styles.css` – estilos
+- `js/i18n.js` – textos y utilidades de idioma compartidas por landing y advisor
+- `js/landing.js` – idioma, acceso y salto de sesión de la landing
 - `js/data.js` – catálogo base de actividades, ítems y builds
 - `js/main.js` – lógica UI, recomendador, manifest, conexión de cuenta e inventario
 - `server.mjs` – servidor, proxy de solo lectura a Bungie, sesiones por visitante y API de builds publicadas

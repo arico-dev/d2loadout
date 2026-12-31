@@ -226,8 +226,11 @@ h1 {
 }
 
 /* ============================================================
-   Landing "Briefing de asalto" (sobre la app; se saltea con ?build=)
+   Landing "Briefing de asalto" (página pública en /; el advisor vive en /app)
    ============================================================ */
+/* Mientras se confirma la sesión de quien ya tiene cookie de login, no
+   mostramos la landing para que el salto a /app no parpadee. */
+html.auth-pending .landing { visibility: hidden; }
 .landing { padding: 0 16px; }
 .landing-inner {
   max-width: 1088px;
@@ -295,6 +298,7 @@ h1 {
   border: 0;
   background: none;
   color: var(--accent);
+  text-decoration: none;
 }
 .landing-cta-face {
   display: inline-flex;
@@ -631,7 +635,7 @@ h1 {
 .step-link:hover { color: var(--focus); }
 .step-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
-/* Cierre de la landing: pase al advisor que está abajo */
+/* Cierre de la landing: acceso al advisor en /app */
 .landing-handoff {
   display: flex;
   flex-wrap: wrap;
@@ -744,6 +748,7 @@ h1 {
 }
 .app-footer a { color: var(--text-soft); text-underline-offset: 3px; }
 .app-footer a:hover { color: var(--accent); }
+.landing-footer { margin-top: 30px; }
 .mobile-activity {
   display: none;
 }

@@ -1,7 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "redirects": [
+    { "source": "/app/", "destination": "/app", "permanent": false },
+    { "source": "/app.html", "destination": "/app", "permanent": false }
+  ],
   "rewrites": [
+    { "source": "/app", "destination": "/app.html" },
     { "source": "/oauth/callback", "destination": "/api/app" },
     { "source": "/healthz", "destination": "/api/app" },
     { "source": "/api/(.*)", "destination": "/api/app" },

@@ -92,6 +92,9 @@ const MIME = {
 fs.mkdirSync(CACHE_DIR, { recursive: true });
 
 const SID_COOKIE = 'd2_sid';
+// Pista no sensible (legible por JS) para que la landing no parpadee ante
+// una sesión activa; la validez de la sesión siempre la decide el servidor.
+const AUTH_HINT_COOKIE = 'd2_authed';
 const SID_RE = /^[a-f0-9]{64}$/;
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_SESSIONS = 500;
@@ -235,6 +238,13 @@ function sessionCookie(req, sid, clear = false) {
   return parts.join('; ');
 }
 
+function authHintCookie(req, on) {
+  const parts = [`${AUTH_HINT_COOKIE}=${on ? '1' : ''}`, 'Path=/', 'SameSite=Lax'];
+  if (!on) parts.push('Max-Age=0');
+  if (isSecureRequest(req)) parts.push('Secure');
+  return parts.join('; ');
+}
+
 function getSid(req) {
   const sid = parseCookies(req)[SID_COOKIE];
   return sid && SID_RE.test(sid) ? sid : null;
@@ -245,7 +255,13 @@ function newSid() {
 }
 
 function setSidCookie(req, res, sid, clear = false) {
-  res.setHeader('Set-Cookie', sessionCookie(req, sid, clear));
+  const cookies = [sessionCookie(req, sid, clear)];
+  if (clear) cookies.push(authHintCookie(req, false));
+  res.setHeader('Set-Cookie', cookies);
+}
+
+function setAuthedCookies(req, res, sid) {
+  res.setHeader('Set-Cookie', [sessionCookie(req, sid, false), authHintCookie(req, true)]);
 }
 
 // ---------- Admin: allowlist de cuentas de Bungie + builds publicadas ----------
@@ -1312,7 +1328,7 @@ async function handler(req, res) {
       const err = url.searchParams.get('error');
       if (err) {
         const msg = url.searchParams.get('error_description') || err;
-        res.writeHead(302, { Location: `/?oauth=error&message=${encodeURIComponent(msg)}` });
+        res.writeHead(302, { Location: `/app?oauth=error&message=${encodeURIComponent(msg)}` });
         return res.end();
       }
       const code = url.searchParams.get('code');
@@ -1335,7 +1351,7 @@ async function handler(req, res) {
       }
       if (pending && pending.sid && getSid(req) !== pending.sid) pending = null;
       if (!code || !pending) {
-        res.writeHead(302, { Location: `/?oauth=error&message=${encodeURIComponent('Estado OAuth inválido o caducado. Inténtalo de nuevo.')}` });
+        res.writeHead(302, { Location: `/app?oauth=error&message=${encodeURIComponent('Estado OAuth inválido o caducado. Inténtalo de nuevo.')}` });
         return res.end();
       }
       try {
@@ -1367,12 +1383,12 @@ async function handler(req, res) {
         pruneSessions();
         persistSessions();
         if (sessionsDbActive) { try { await syncSessionsToSupabase(); } catch { /* se reintenta en el siguiente guardado */ } }
-        setSidCookie(req, res, sid);
-        res.writeHead(302, { Location: '/?oauth=ok' });
+        setAuthedCookies(req, res, sid);
+        res.writeHead(302, { Location: '/app?oauth=ok' });
         return res.end();
       } catch (e) {
         console.error('OAuth callback error:', e.message);
-        res.writeHead(302, { Location: `/?oauth=error&message=${encodeURIComponent(e.message)}` });
+        res.writeHead(302, { Location: `/app?oauth=error&message=${encodeURIComponent(e.message)}` });
         return res.end();
       }
     }
@@ -1390,6 +1406,9 @@ async function handler(req, res) {
       const hasSession = !!s;
       const expired = hasSession && !active;
       if (active && supabaseActive) { try { await refreshAdminIdsFromDbIfStale(); } catch { /* caché local */ } }
+      const hint = parseCookies(req)[AUTH_HINT_COOKIE];
+      if (active && !hint) res.setHeader('Set-Cookie', authHintCookie(req, true));
+      else if (!active && hint) res.setHeader('Set-Cookie', authHintCookie(req, false));
       return sendJson(res, 200, {
         connected: active,
         expired,
@@ -1815,12 +1834,19 @@ async function handler(req, res) {
     }
 
     // ---- Static files ----
+    // La landing es la página pública en "/" y el advisor vive en "/app"
+    // (mismo contrato que los rewrites de vercel.json).
+    if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/app/' || pathname === '/app.html')) {
+      res.writeHead(308, { Location: `/app${url.search}` });
+      return res.end();
+    }
     const decoded = decodeURIComponent(pathname);
     if (decoded.startsWith('/.cert') || decoded.startsWith('/.cache') || decoded.includes('/.')) {
       res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end('Forbidden');
     }
-    const filePath = path.join(__dirname, decoded === '/' ? '/index.html' : decoded);
+    const relativePath = decoded === '/' ? '/index.html' : (decoded === '/app' ? '/app.html' : decoded);
+    const filePath = path.join(__dirname, relativePath);
     if (!filePath.startsWith(__dirname + path.sep) && filePath !== __dirname) {
       res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end('Forbidden');
