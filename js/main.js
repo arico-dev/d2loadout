@@ -98,23 +98,29 @@
       missingKey: 'Falta clave:', optional: 'Opcional:',
       youLack: '(te falta)', savedByYou: 'Guardada por ti', saved: 'Guardada', save: 'Guardar',
       copied: 'Enlace copiado ✓', copy: 'Copiar enlace', watchVideo: 'Ver showcase', opensNewTab: 'se abre en pestaña nueva',
-      copyDim: 'Para DIM', copyDimTitle: 'Copia un enlace de DIM para importar esta build en DIM (pegar en DIM → Importar loadout)', copiedDim: 'Build copiada para DIM — pegala en DIM (Importar loadout) y a jugar ✓',
+      copyDim: 'Para DIM', copyDimTitle: 'Copia un enlace de DIM para importar esta build en DIM (pegar en DIM → Importar loadout)', copiedDim: 'Build copiada para DIM — pégala en DIM (Importar loadout) y a jugar ✓',
       landingKicker: 'Destiny 2 // Briefing de asalto',
-      landingTitle1: 'Entrá con', landingTitle2: 'la build', landingTitle3: 'puesta.',
-      landingLead: 'Elegí la actividad y sus modificadores. Build Advisor te dice qué build llevar, qué te falta según tu inventario y te deja el loadout listo para importar en DIM.',
-      landingCta: 'Elegí tu actividad', landingHow: 'Cómo funciona',
+      landingTitle1: 'Entra con', landingTitle2: 'la build', landingTitle3: 'puesta.',
+      landingLead: 'Elige la actividad y sus modificadores. Build Advisor te dice qué build llevar, qué te falta según tu inventario y te deja el loadout listo para importar en DIM.',
+      landingCta: 'Elige tu actividad', landingHow: 'Cómo funciona',
       landingTrust: 'Sin cuenta para empezar · Inventario opcional y de solo lectura',
       landingConnect: 'Conectar con Bungie',
-      step1Title: 'Elegí', step1Body: 'Ocaso Gran Maestro, raid, mazmorra o Crisol. Campeones y modificadores ya vienen cargados.',
-      step2Title: 'Chequeá', step2Body: 'Conectá tu inventario de Bungie (solo lectura) y mirá qué tenés y qué te falta.',
-      step3Title: 'Copiá', step3Body: 'Un clic y el loadout queda listo para DIM, con ítems, notas y link para tu escuadra.',
-      handoffText: 'El advisor está acá abajo. Sin cuenta, sin instalar nada.', handoffCta: 'Abrir el advisor',
+      step1Title: 'Elige', step1Body: 'Ocaso Gran Maestro, raid, mazmorra o Crisol. Campeones y modificadores ya vienen cargados.',
+      step2Title: 'Comprueba', step2Body: 'Conecta tu inventario de Bungie (solo lectura) y mira qué tienes y qué te falta.',
+      step3Title: 'Copia', step3Body: 'Un clic y el loadout queda listo para DIM, con ítems, notas y enlace para tu equipo.',
+      handoffText: 'El advisor está aquí abajo. Sin cuenta, sin instalar nada.', handoffCta: 'Abrir el advisor',
       pvTag: 'Vista previa', pvActivity: 'Ocaso Gran Maestro', pvMods: '6 modificadores',
       pvStatus: 'Recomendada', pvTitle: 'Titán Atadura · Banner of War', pvMeta: 'Titán · Atadura',
       pvLoadoutLabel: 'Equipo clave', pvItem1: 'Síntoceps', pvItemSlot1: 'Exótico', pvItem2: 'Terminadeseos', pvItemSlot2: 'Arma',
-      pvChecklistLabel: 'Checklist', pvCheck1: 'Tenés Síntoceps', pvCheck2: 'Falta Terminadeseos', pvCheck3: 'Cubre anti-barrera e imparable',
+      pvChecklistLabel: 'Checklist', pvCheck1: 'Tienes Síntoceps', pvCheck2: 'Falta Terminadeseos', pvCheck3: 'Cubre anti-barrera e imparable',
       pvDim: 'Listo para DIM', pvCopy: 'Copiar a DIM',
-      pvCaption: 'Vista previa de una build recomendada para Ocaso Gran Maestro: Titán Atadura, Banner of War, con Síntoceps y Terminadeseos. La checklist marca el equipo que tenés y el que te falta.',
+      pvCaption: 'Vista previa de una build recomendada para Ocaso Gran Maestro: Titán Atadura, Banner of War, con Síntoceps y Terminadeseos. La checklist marca el equipo que tienes y el que te falta.',
+      pageTitle: 'Destiny 2 Build Advisor — builds listas para DIM',
+      metaDescription: 'Elige actividad y modificadores en Destiny 2: build recomendada, checklist contra tu inventario de Bungie (solo lectura) y loadout listo para importar en DIM.',
+      ogTitle: 'Destiny 2 Build Advisor — Entra con la build puesta',
+      ogDescription: 'Elige actividad y modificadores: build recomendada, checklist contra tu inventario y loadout listo para importar en DIM.',
+      ogImageAlt: 'Build Advisor: entra con la build puesta. Vista previa de una build de Destiny 2 lista para DIM.',
+      twitterDescription: 'Build recomendada por actividad y modificadores, checklist contra tu inventario y loadout listo para DIM.',
       footerNote: 'Proyecto de fans, sin afiliación con Bungie.', footerDim: 'DIM es marca de Destiny Item Manager.', footerIssues: 'Reportar un problema',
       setBonusWord: 'Set bonus', piecesWord: 'piezas',
       copyTitle: 'Copia un enlace para compartir esta build por DM',
@@ -158,8 +164,8 @@
       apiCouldNotLoad: (m) => `No se pudo cargar el manifest: ${m}`,
       oauthNoSession: 'Sin conectar. Conecta tu cuenta de Bungie para importar el inventario.',
       oauthServerReady: 'OAuth configurado en el servidor. Pulsa "Conectar con Bungie" para iniciar sesión.',
-      oauthNeedId: 'Pon tu OAuth client_id (el número de tu app en Bungie.net) y pulsa Conectar.',
-      oauthMissingId: 'Falta el OAuth client_id. Ponlo antes de conectar.',
+      oauthNeedId: 'Escribe tu OAuth client_id (el número de tu app en Bungie.net) y pulsa Conectar.',
+      oauthMissingId: 'Falta el OAuth client_id. Escríbelo antes de conectar.',
       oauthStarting: 'Abriendo autorización de Bungie…',
       oauthStartFail: (m) => `No se pudo iniciar OAuth: ${m}`,
       oauthExpired: (name) => `Sesión caducada (${name}). Vuelve a conectar (el cliente público no renueva la sesión).`,
@@ -238,13 +244,15 @@
       adminRequired: 'Equipo clave (requisitos)',
       adminRecommended: 'Equipo recomendado (opcional)',
       adminRequiredHint: 'Busca por nombre y añade ítems del catálogo completo. Se usa para la checklist y “Te falta”.',
+      adminItemSearchPlaceholder: 'Buscar exótico, arma o armadura…',
+      adminSetNamePlaceholder: 'Nombre del conjunto de armadura',
       adminRecommendedHint: 'Opcional: ítems que mejoran la build.',
       adminLoadout: 'Loadout',
       adminAddRow: '+ Añadir fila',
       adminRemoveRow: 'Quitar fila', adminRemoveItem: 'Quitar ítem',
       adminSlot: 'Slot',
       adminItem: 'Ítem o indicación',
-      adminItemPlaceholder: 'Ej. Synthoceps',
+      adminItemPlaceholder: 'Ej. Síntoceps',
       adminWhy: 'Por qué funciona (una razón por línea)',
       adminVideo: 'Video de YouTube (opcional)', adminVideoPlaceholder: 'https://www.youtube.com/watch?v=...',
       adminSetName: 'Set bonus (nombre)', adminSetPieces: 'Piezas para el bonus', adminSetText: 'Qué da el set bonus', adminSetTextPlaceholder: 'Descripción breve del bonus',
@@ -261,7 +269,7 @@
       adminListEmpty: 'Todavía no has publicado builds.',
       adminEdit: 'Editar',
       adminDelete: 'Borrar',
-      adminErrName: 'Pon un nombre a la build (mínimo 3 caracteres).',
+      adminErrName: 'Escribe un nombre para la build (mínimo 3 caracteres).',
       adminErrLoadout: 'Añade al menos una fila con texto al loadout.',
       adminErrAuth: 'La sesión de admin caducó. Vuelve a conectar tu cuenta de Bungie.',
       adminErrSave: (m) => `No se pudo guardar: ${m}`,
@@ -297,6 +305,12 @@
       pvChecklistLabel: 'Checklist', pvCheck1: 'You have Synthoceps', pvCheck2: 'Missing: Wish-Ender', pvCheck3: 'Covers anti-barrier & unstoppable',
       pvDim: 'DIM-ready', pvCopy: 'Copy to DIM',
       pvCaption: 'Preview of a recommended build for Grandmaster Nightfall: Strand Titan, Banner of War, with Synthoceps and Wish-Ender. The checklist shows gear you have and gear you are missing.',
+      pageTitle: 'Destiny 2 Build Advisor — builds ready for DIM',
+      metaDescription: 'Pick an activity and modifiers in Destiny 2: recommended build, checklist against your Bungie inventory (read-only) and a loadout ready to import into DIM.',
+      ogTitle: 'Destiny 2 Build Advisor — Walk in with the build ready',
+      ogDescription: 'Pick an activity and modifiers: recommended build, checklist against your inventory and a loadout ready to import into DIM.',
+      ogImageAlt: 'Build Advisor: walk in with the build ready. Preview of a Destiny 2 build ready for DIM.',
+      twitterDescription: 'Recommended build per activity and modifiers, checklist against your inventory and a loadout ready for DIM.',
       footerNote: 'Fan project, not affiliated with Bungie.', footerDim: 'DIM is a trademark of Destiny Item Manager.', footerIssues: 'Report an issue',
       setBonusWord: 'Set bonus', piecesWord: 'pieces',
       copyTitle: 'Copy a link to share this build in a DM',
@@ -420,6 +434,8 @@
       adminRequired: 'Key gear (requirements)',
       adminRecommended: 'Recommended gear (optional)',
       adminRequiredHint: 'Search by name and add items from the full catalog. Used for the checklist and “missing”.',
+      adminItemSearchPlaceholder: 'Search exotic, weapon or armor…',
+      adminSetNamePlaceholder: 'Armor set name',
       adminRecommendedHint: 'Optional: items that improve the build.',
       adminLoadout: 'Loadout',
       adminAddRow: '+ Add row',
@@ -452,10 +468,49 @@
     }
   };
 
-  // Español de España = base; Español LATAM/MX hereda la base y solo el
-  // locale del manifest cambia (los nombres MX vienen del servidor).
+  // Español sin voseo: la base es España (es-ES) y es-MX cambia el léxico
+  // propio de México (seleccionar/presionar/agregar/link...) además de los
+  // nombres de ítems del manifest es-MX.
   UI['es-es'] = UI.es;
-  UI['es-mx'] = { ...UI.es };
+  UI['es-mx'] = {
+    ...UI.es,
+    noBuildsFor: (f) => `No hay builds para ${f} con esta selección. Intenta con "Cualquiera".`,
+    copied: 'Link copiado ✓',
+    copy: 'Copiar link',
+    copyTitle: 'Copia un link para compartir esta build por DM',
+    copyDimTitle: 'Copia un link de DIM para importar esta build en DIM (pegar en DIM → Importar loadout)',
+    landingLead: 'Selecciona la actividad y sus modificadores. Build Advisor te dice qué build llevar, qué te falta según tu inventario y te deja el loadout listo para importar en DIM.',
+    landingCta: 'Selecciona tu actividad',
+    step1Title: 'Selecciona',
+    step2Title: 'Revisa',
+    step2Body: 'Conecta tu inventario de Bungie (solo lectura) y revisa qué tienes y qué te falta.',
+    step3Body: 'Un clic y el loadout queda listo para DIM, con ítems, notas y link para tu equipo.',
+    pvItem1: 'Sinteceps',
+    pvCheck1: 'Tienes Sinteceps',
+    pvCaption: 'Vista previa de una build recomendada para Ocaso Gran Maestro: Titán Atadura, Banner of War, con Sinteceps y Terminadeseos. La checklist marca el equipo que tienes y el que te falta.',
+    metaDescription: 'Selecciona actividad y modificadores en Destiny 2: build recomendada, checklist contra tu inventario de Bungie (solo lectura) y loadout listo para importar en DIM.',
+    ogDescription: 'Selecciona actividad y modificadores: build recomendada, checklist contra tu inventario y loadout listo para importar en DIM.',
+    watchVideo: 'Ver demostración',
+    shareUnavailable: 'No se pudo copiar. Link:',
+    invImport: 'Presiona "Importar inventario" para cargar tus armas, exóticos y armaduras desde Bungie.',
+    invNoMatchHint: 'Intenta con otro nombre (ej. Wish-Ender, Arbalest) o cambia el filtro.',
+    apiKeyMissing: 'Ingresa tu API key de Bungie para cargar el manifest.',
+    apiKeyMissingOauth: 'Ingresa tu API key de Bungie antes de conectar con OAuth.',
+    apiLoaded: (n) => `Manifest cargado (${n} modificadores disponibles para agregar).`,
+    modsAdd: 'Agregar modificador…',
+    modsNoMore: 'No hay más modificadores para agregar.',
+    oauthServerReady: 'OAuth configurado en el servidor. Presiona "Conectar con Bungie" para iniciar sesión.',
+    oauthNeedId: 'Escribe tu OAuth client_id (el número de tu app en Bungie.net) y presiona Conectar.',
+    oauthReady: (name) => `Conectado como ${name}. Puedes presionar "Importar inventario".`,
+    oauthRevoked: (name) => `Bungie revocó la autorización (${name}). El token en este navegador ya no sirve: presiona "Conectar con Bungie" y autoriza de nuevo.`,
+    oauthNotConnected: 'No estás conectado. Presiona "Conectar con Bungie" primero.',
+    adminChecking: 'Verificando sesión de admin…',
+    adminRequiredHint: 'Busca por nombre y agrega ítems del catálogo completo. Se usa para la checklist y “Te falta”.',
+    adminAddRow: '+ Agregar fila',
+    adminItemPlaceholder: 'Ej. Sinteceps',
+    adminErrLoadout: 'Agrega al menos una fila con texto al loadout.',
+    adminDelete: 'Eliminar'
+  };
 
   function langVariant(code) {
     const c = String(code || '').toLowerCase().trim();
@@ -488,8 +543,19 @@
     return typeof v === 'function' ? v(...args) : v;
   };
   function loc(v) {
-    if (v && typeof v === 'object' && !Array.isArray(v)) return (v[LANG] || v.es || v.en || '');
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      if (LANG === 'es-mx') return v.mx || v.es || v.en || '';
+      if (LANG === 'en') return v.en || v.es || v.mx || '';
+      return v.es || v.en || v.mx || '';
+    }
     return String(v ?? '');
+  }
+  // Nombre visible de un ítem del inventario importado según la variante activa.
+  function inventoryDisplayName(item) {
+    if (!item) return '';
+    if (LANG === 'en') return item.nameEn || item.nameEs || item.name || '';
+    if (LANG === 'es-mx') return item.nameMx || item.nameEs || item.name || '';
+    return item.nameEs || item.name || item.nameEn || '';
   }
   function variantValue(v) { return typeof v === 'object' ? (v.es || v.en || '') : String(v || ''); }
   function sameVariant(a, b) {
@@ -515,13 +581,12 @@
     // item is catalog item (INVENTORY_ITEMS) or inventory item
     if (!item) return '';
     if (item.name && typeof item.name === 'object') return loc(item.name);
-    // inventory item from Bungie: prefer manifest language-specific field
-    if (LANG === 'en' && item.nameEn) return item.nameEn;
-    return item.name || item.nameEn || '';
+    return inventoryDisplayName(item);
   }
   function catalogDisplayName(catalogItem) {
     if (!catalogItem) return '';
-    return loc(catalogItem.name);
+    if (catalogItem.name && typeof catalogItem.name === 'object') return loc(catalogItem.name);
+    return String(catalogItem.name || '');
   }
   // Filtros excluyentes: un arma/armadura exótica sale SOLO en "Exóticos",
   // no se duplica en "Armas" ni en "Armadura". Así los conteos suman el total.
@@ -790,22 +855,19 @@
 
   function normalizeInventoryItem(raw) {
     if (!raw || raw.hash == null) return null;
-    const name = String(
-      LANG === 'en' ? (raw.nameEn || raw.name || '')
-      : LANG === 'es-mx' ? (raw.nameMx || raw.name || raw.nameEn || '')
-      : (raw.name || raw.nameEn || '')
-    ).trim();
-    if (!name) return null;
     const toInt = (v, def) => { const n = Number(v); return Number.isFinite(n) ? n : def; };
     const itemType = toInt(raw.itemType, -1);
     // Solo armas y armaduras: los materiales (itemType 1/6, etc.) no van al caso.
     if (!GEAR_ITEM_TYPES.has(itemType)) return null;
-    return {
+    const nameEs = String(raw.name || raw.nameEn || raw.nameMx || '').trim();
+    const nameEn = String(raw.nameEn || raw.name || raw.nameMx || '').trim();
+    const nameMx = String(raw.nameMx || raw.name || raw.nameEn || '').trim();
+    const item = {
       hash: raw.hash,
-      name,
-      nameEs: String(raw.name || raw.nameEn || ''),
-      nameEn: String(raw.nameEn || name),
-      nameMx: String(raw.nameMx || raw.name || name),
+      name: '',
+      nameEs,
+      nameEn,
+      nameMx,
       icon: typeof raw.icon === 'string' ? raw.icon : '',
       itemType,
       itemTypeDisplayName: String(raw.itemTypeDisplayName || ''),
@@ -815,17 +877,16 @@
       equipped: !!raw.equipped,
       count: Math.max(1, toInt(raw.count, 1))
     };
+    item.name = inventoryDisplayName(item);
+    if (!item.name) return null;
+    return item;
   }
 
   // Al cambiar de idioma en sitio, recalcular el nombre visible desde los
   // campos por variante ya guardados (sin reimportar el inventario).
   function refreshInventoryItemNames() {
     for (const it of state.inventory) {
-      it.name = LANG === 'en'
-        ? (it.nameEn || it.name)
-        : LANG === 'es-mx'
-          ? (it.nameMx || it.nameEs || it.name)
-          : (it.nameEs || it.name);
+      it.name = inventoryDisplayName(it);
     }
   }
 
@@ -894,7 +955,7 @@
     return state.inventory.filter(it => {
       if (!filter.test(it)) return false;
       if (!q) return true;
-      return normalize([it.name, it.nameEn, it.itemTypeDisplayName, it.tierTypeName, tierLabel(it)].join(' ')).includes(q);
+      return normalize([it.name, it.nameEs, it.nameMx, it.nameEn, it.itemTypeDisplayName, it.tierTypeName, tierLabel(it)].join(' ')).includes(q);
     });
   }
 
@@ -945,8 +1006,7 @@
     inventoryEl.innerHTML = shown.map(it => {
       const hash = String(it.hash);
       const checked = state.selected.has(hash);
-      // display name: for imported inventory, prefer EN when browser is EN (we have nameEn). name is locale name from manifest (es in our current server)
-      const displayName = (LANG === 'en' && it.nameEn) ? it.nameEn : it.name;
+      const displayName = inventoryDisplayName(it);
       const meta = inventoryItemMeta(it);
       const icon = it.icon ? `<img class="inv-thumb" src="${escapeAttr(it.icon)}" alt="" loading="lazy" decoding="async" />` : '';
       return `
@@ -987,12 +1047,21 @@
 
   function itemById(id) { return byId(INVENTORY_ITEMS, id); }
 
+  function localizedMetaName(meta) {
+    if (!meta || typeof meta !== 'object') return '';
+    if (meta.name && typeof meta.name === 'object') return loc(meta.name);
+    if (LANG === 'en') return meta.nameEn || meta.nameEs || meta.name || '';
+    if (LANG === 'es-mx') return meta.nameMx || meta.nameEs || meta.name || meta.nameEn || '';
+    return meta.nameEs || meta.name || meta.nameEn || '';
+  }
+
   // Nombre visible de un ítem de build: catálogo curado o metadatos del manifest.
   function buildItemName(build, id) {
     const cat = itemById(id);
     if (cat) return catalogDisplayName(cat);
-    const meta = [...((build && build.requiredItems) || []), ...((build && build.recommendedItems) || [])].find(x => x.id === id);
-    return (meta && meta.name) || id;
+    const meta = buildItemMeta(build, id);
+    if (!meta) return id;
+    return localizedMetaName(meta) || id;
   }
   function getSelectedModifierObjects() {
     return [...state.selectedMods].map(getModById).filter(Boolean);
@@ -1458,13 +1527,36 @@
     return /^https?:\/\//i.test(raw) ? raw : `https://www.bungie.net${raw.startsWith('/') ? '' : '/'}${raw}`;
   }
 
+  // Texto de una fila de loadout con el nombre del ítem en el idioma activo,
+  // conservando el sufijo libre (ej. "Sinteceps", "Terminadeseos (anti-barrera)").
+  function loadoutDisplayItem(build, entry) {
+    const text = String((entry && entry.item) || '');
+    if (!entry || !entry.id) return text;
+    const localized = buildItemName(build, entry.id);
+    if (!localized) return text;
+    const cat = itemById(entry.id);
+    const meta = buildItemMeta(build, entry.id);
+    const bases = [];
+    if (cat) {
+      if (cat.name && typeof cat.name === 'object') bases.push(cat.name.es, cat.name.en, cat.name.mx);
+      else if (cat.name) bases.push(String(cat.name));
+      if (cat.bungieName) bases.push(cat.bungieName);
+    } else if (meta) {
+      bases.push(meta.nameEs, meta.name, meta.nameEn, meta.nameMx);
+    }
+    for (const base of bases) {
+      if (typeof base === 'string' && base && text.includes(base)) return text.replace(base, localized);
+    }
+    return text;
+  }
+
   function renderLoadout(build) {
     return build.loadout.map(entry => {
       const owned = entry.id ? state.owned.has(entry.id) : true;
       const missingMark = entry.id && !owned ? ` <span class="missing-inline">${escapeHtml(t('youLack'))}</span>` : '';
       const icon = loadoutIconUrl(entry, build);
       const iconHtml = icon ? `<img class="loadout-icon" src="${escapeAttr(icon)}" alt="" loading="lazy">` : '';
-      return `<li>${iconHtml}<span><strong>${escapeHtml(labelSlot(entry.slot))}:</strong> ${escapeHtml(entry.item)}${missingMark}</span></li>`;
+      return `<li>${iconHtml}<span><strong>${escapeHtml(labelSlot(entry.slot))}:</strong> ${escapeHtml(loadoutDisplayItem(build, entry))}${missingMark}</span></li>`;
     }).join('');
   }
 
@@ -1504,7 +1596,7 @@
       'Hechicero': { es: 'Hechicero', en: 'Warlock' },
       'Cualquiera': { es: 'Cualquiera', en: 'Any' }
     };
-    return (m[cls] && m[cls][LANG]) || cls || '';
+    return (m[cls] && (LANG === 'en' ? m[cls].en : m[cls].es)) || cls || '';
   }
   function labelSubclass(s) {
     const m = {
@@ -1517,7 +1609,7 @@
       'A elección': { es: 'A elección', en: 'Any' },
       'Cualquiera': { es: 'Cualquiera', en: 'Any' }
     };
-    return (m[s] && m[s][LANG]) || s || '';
+    return (m[s] && (LANG === 'en' ? m[s].en : m[s].es)) || s || '';
   }
 
   function formatTags(tags) {
@@ -1606,7 +1698,7 @@
       `${labelClass(build.class)} · ${labelSubclass(build.subclass)}`,
       '',
       `[${t('loadout')}]`,
-      ...(build.loadout || []).map(e => `${labelSlot(e.slot)}: ${e.item}`)
+      ...(build.loadout || []).map(e => `${labelSlot(e.slot)}: ${loadoutDisplayItem(build, e)}`)
     ];
     const keyNames = (build.required || []).map(id => buildItemName(build, id)).filter(Boolean);
     if (keyNames.length) lines.push('', `[${L('Equipo clave', 'Key gear')}]`, ...keyNames.map(n => `- ${n}`));
@@ -2025,6 +2117,18 @@
   function applyLangToStaticUI() {
     // Set document lang
     document.documentElement.lang = LANG;
+    const setMeta = (attr, key, val) => {
+      const el = document.head.querySelector(`meta[${attr}="${key}"]`);
+      if (el) el.setAttribute('content', val);
+    };
+    document.title = t('pageTitle');
+    setMeta('name', 'description', t('metaDescription'));
+    setMeta('property', 'og:title', t('ogTitle'));
+    setMeta('property', 'og:description', t('ogDescription'));
+    setMeta('property', 'og:image:alt', t('ogImageAlt'));
+    setMeta('property', 'og:locale', LANG === 'en' ? 'en_US' : LANG === 'es-es' ? 'es_ES' : 'es_MX');
+    setMeta('name', 'twitter:title', t('ogTitle'));
+    setMeta('name', 'twitter:description', t('twitterDescription'));
     // Update visible static labels/buttons in the DOM (keeps HTML mostly intact but correct for EN)
     const setText = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = val; };
     const setLabelFor = (id, val) => { const el = document.querySelector(`label[for="${id}"]`); if (el) el.textContent = val; };
@@ -2183,6 +2287,13 @@
     if (abSubmit) abSubmit.textContent = adminEditingId ? t('adminSave') : t('adminPublish');
     if (abCancelEdit) abCancelEdit.textContent = t('adminCancelEdit');
     setText('#abListTitle', t('adminListTitle'));
+    if (abRequiredSearch) abRequiredSearch.placeholder = t('adminItemSearchPlaceholder');
+    if (abRecommendedSearch) abRecommendedSearch.placeholder = t('adminItemSearchPlaceholder');
+    if (abSetName) abSetName.placeholder = t('adminSetNamePlaceholder');
+    setLabelFor('inventorySearch', LANG === 'en' ? 'Search your inventory' : 'Buscar en tu inventario');
+    if (inventoryFilters) inventoryFilters.setAttribute('aria-label', LANG === 'en' ? 'Filter inventory by type' : 'Filtrar inventario por tipo');
+    const viewTabsEl = document.querySelector('.view-tabs');
+    if (viewTabsEl) viewTabsEl.setAttribute('aria-label', LANG === 'en' ? 'View' : 'Vista');
   }
 
   // Events
@@ -2563,10 +2674,15 @@
   function curatedPickerItem(it) {
     const meta = [it.class ? labelClass(it.class) : labelSlot(it.type === 'exotic' ? 'Exótico' : 'Arma')];
     for (const tag of (it.tags || []).slice(0, 2)) meta.push(formatTags([tag]));
+    const nameEs = (it.name && typeof it.name === 'object' ? it.name.es : it.name) || it.bungieName || '';
+    const nameMx = (it.name && typeof it.name === 'object' ? it.name.mx : '') || nameEs;
+    const nameEn = (it.name && typeof it.name === 'object' ? it.name.en : '') || it.bungieName || nameEs;
     return {
       id: it.id,
       name: catalogDisplayName(it),
-      nameEn: it.bungieName || catalogDisplayName(it),
+      nameEs,
+      nameMx,
+      nameEn,
       icon: it.icon || '',
       hash: it.hash || null,
       metaText: meta.filter(Boolean).join(' · ')
@@ -2574,7 +2690,11 @@
   }
 
   function normalizePickerItem(raw) {
-    if (!raw || typeof raw !== 'object' || !raw.id || !raw.name) return null;
+    if (!raw || typeof raw !== 'object' || !raw.id) return null;
+    const nameEs = String(raw.nameEs || raw.name || raw.nameEn || '').trim();
+    const nameMx = String(raw.nameMx || nameEs).trim();
+    const nameEn = String(raw.nameEn || nameEs).trim();
+    if (!nameEs && !nameEn) return null;
     const bits = [];
     if (raw.tierType) bits.push(tierLabel(raw));
     bits.push(raw.itemType === 2 ? (LANG === 'en' ? 'Armor' : 'Armadura') : (LANG === 'en' ? 'Weapon' : 'Arma'));
@@ -2582,10 +2702,10 @@
     if (cls) bits.push(cls);
     return {
       id: String(raw.id),
-      name: String(LANG === 'en' ? (raw.nameEn || raw.name) : LANG === 'es-mx' ? (raw.nameMx || raw.name) : raw.name),
-      nameEn: String(raw.nameEn || raw.name),
-      nameEs: String(raw.name || ''),
-      nameMx: String(raw.nameMx || raw.name),
+      name: String(LANG === 'en' ? (nameEn || nameEs) : LANG === 'es-mx' ? (nameMx || nameEs) : (nameEs || nameEn)),
+      nameEn,
+      nameEs,
+      nameMx,
       icon: String(raw.icon || ''),
       hash: raw.hash != null ? String(raw.hash) : null,
       itemType: raw.itemType,
@@ -2600,10 +2720,10 @@
     const cat = itemById(it.id);
     if (cat) return catalogDisplayName(cat);
     return LANG === 'en'
-      ? (it.nameEn || it.name)
+      ? (it.nameEn || it.nameEs || it.name)
       : LANG === 'es-mx'
         ? (it.nameMx || it.nameEs || it.name)
-        : (it.nameEs || it.name);
+        : (it.nameEs || it.name || it.nameEn);
   }
 
   function renderPickerResults(kind) {
@@ -2664,7 +2784,7 @@
     const q = String(query || '').trim();
     const nq = normalize(q);
     const local = INVENTORY_ITEMS
-      .filter(it => !nq || normalize([it.name?.es, it.name?.en, it.bungieName].filter(Boolean).join(' ')).includes(nq))
+      .filter(it => !nq || normalize([it.name?.es, it.name?.mx, it.name?.en, it.bungieName].filter(Boolean).join(' ')).includes(nq))
       .map(curatedPickerItem);
     if (nq.length < 2) return local.slice(0, 12);
     let remote = [];
@@ -2717,9 +2837,9 @@
             item = normalizePickerItem((data.items || [])[0]);
           }
         } catch { /* placeholder abajo */ }
-        if (!item) item = { id, name: id, nameEn: id, icon: '', metaText: '' };
+        if (!item) item = { id, name: id, nameEs: id, nameMx: id, nameEn: id, icon: '', metaText: '' };
       } else {
-        item = { id, name: id, nameEn: id, icon: '', metaText: '' };
+        item = { id, name: id, nameEs: id, nameMx: id, nameEn: id, icon: '', metaText: '' };
       }
       if (item) st.selected.set(id, item);
     }
@@ -2791,6 +2911,12 @@
       if (row.dataset.abIcon) entry.icon = row.dataset.abIcon;
       return entry;
     }).filter(r => r.item);
+    const itemMeta = (it) => {
+      const nameEs = it.nameEs || it.name || it.nameEn || '';
+      const nameMx = it.nameMx || nameEs || it.nameEn || '';
+      const nameEn = it.nameEn || it.name || nameEs || '';
+      return { id: it.id, name: nameEs, nameEs, nameMx, nameEn, icon: it.icon || '', hash: it.hash || 0 };
+    };
     return {
       name: (abName?.value || '').trim(),
       author: (abAuthor?.value || '').trim(),
@@ -2801,8 +2927,8 @@
       counters: checkedValues('abCounters'),
       required: [...adminPickerState.required.selected.keys()],
       recommended: [...adminPickerState.recommended.selected.keys()],
-      requiredItems: [...adminPickerState.required.selected.values()].filter(it => it.id.startsWith('itm_')).map(it => ({ id: it.id, name: it.name, nameEn: it.nameEn || it.name, icon: it.icon || '', hash: it.hash || 0 })),
-      recommendedItems: [...adminPickerState.recommended.selected.values()].filter(it => it.id.startsWith('itm_')).map(it => ({ id: it.id, name: it.name, nameEn: it.nameEn || it.name, icon: it.icon || '', hash: it.hash || 0 })),
+      requiredItems: [...adminPickerState.required.selected.values()].filter(it => it.id.startsWith('itm_')).map(itemMeta),
+      recommendedItems: [...adminPickerState.recommended.selected.values()].filter(it => it.id.startsWith('itm_')).map(itemMeta),
       loadout,
       why: (abWhy?.value || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean),
       setBonusName: (abSetName?.value || '').trim(),

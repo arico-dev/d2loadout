@@ -715,13 +715,23 @@ function normalizeAdminBuild(input, existing = null) {
       const name = String(raw.name || '').trim().slice(0, 80);
       if (!SAFE_ID_RE.test(id) || !name || !allowedIds.includes(id)) continue;
       if (out.some(x => x.id === id)) continue;
+      const nameEs = String(raw.nameEs || '').trim().slice(0, 80);
+      const nameMx = String(raw.nameMx || '').trim().slice(0, 80);
       const nameEn = String(raw.nameEn || '').trim().slice(0, 80);
       let icon = String(raw.icon || '').trim().slice(0, 300);
       const iconOk = icon.startsWith('/common/') || /^https:\/\/www\.bungie\.net\//.test(icon);
       if (!iconOk) icon = '';
       const hashRaw = Number(raw.hash);
       const hash = Number.isInteger(hashRaw) && hashRaw > 0 ? hashRaw : 0;
-      out.push({ id, name, ...(nameEn ? { nameEn } : {}), ...(icon ? { icon } : {}), ...(hash ? { hash } : {}) });
+      out.push({
+        id,
+        name,
+        ...(nameEs && nameEs !== name ? { nameEs } : {}),
+        ...(nameMx ? { nameMx } : {}),
+        ...(nameEn ? { nameEn } : {}),
+        ...(icon ? { icon } : {}),
+        ...(hash ? { hash } : {})
+      });
       if (out.length >= 12) break;
     }
     return out;
