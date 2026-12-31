@@ -1288,9 +1288,10 @@
     return m[sub] || 'any';
   }
 
-  // Iconos oficiales de subclase (manifest de Bungie, ítems de subclase).
-  // Prismática tiene un icono por clase; "A elección" no tiene icono oficial
-  // y conserva el rombo neutro.
+  // Iconos oficiales de clase y subclase (manifest de Bungie).
+  // Prismática tiene un icono por clase; "Cualquiera" y "A elección" no
+  // tienen icono oficial y usan el rombo neutro.
+  const CLASS_ICON_FILES = { titan: 'titan.png', hunter: 'hunter.png', warlock: 'warlock.png' };
   const SUBCLASS_ICON_FILES = {
     solar: 'solar.png',
     arc: 'arc.png',
@@ -1298,26 +1299,38 @@
     stasis: 'stasis.png',
     strand: 'strand.png'
   };
-  const SUBCLASS_ANY_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 4 20 12 12 20 4 12"/></svg>';
+  const ANY_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><polygon points="12 4 20 12 12 20 4 12"/></svg>';
+
+  function classGlyphHtml(classKey) {
+    const file = CLASS_ICON_FILES[classKey];
+    if (!file) return ANY_GLYPH;
+    return `<img src="./assets/classes/${file}" width="20" height="20" alt="" loading="lazy" decoding="async" />`;
+  }
 
   function subclassGlyphHtml(subKey, cls) {
-    if (subKey === 'any') return SUBCLASS_ANY_GLYPH;
+    if (subKey === 'any') return ANY_GLYPH;
     let file = SUBCLASS_ICON_FILES[subKey];
     if (subKey === 'prismatic') {
       if (cls === 'Cazador' || cls === 'Hunter') file = 'prismatic-hunter.png';
       else if (cls === 'Hechicero' || cls === 'Warlock') file = 'prismatic-warlock.png';
       else file = 'prismatic-titan.png';
     }
-    if (!file) return SUBCLASS_ANY_GLYPH;
-    return `<img src="./assets/subclasses/${file}" width="17" height="17" alt="" loading="lazy" decoding="async" />`;
+    if (!file) return ANY_GLYPH;
+    return `<img src="./assets/subclasses/${file}" width="20" height="20" alt="" loading="lazy" decoding="async" />`;
   }
 
   function buildMetaHtml(build) {
     const classKey = classColorKey(build.class);
     const subKey = subclassColorKey(build.subclass);
+    const classLabel = `${t('classWord')}: ${labelClass(build.class)}`;
+    const subclassLabel = `${t('subclassWord')}: ${labelSubclass(build.subclass)}`;
+    // En las tarjetas la clase y la subclase van solo con su icono; el nombre
+    // queda en title (tooltip) y aria-label para lectores de pantalla.
     const bits = [
-      `<span class="meta-class" data-class-key="${escapeAttr(classKey)}">${escapeHtml(t('classWord'))}: ${escapeHtml(labelClass(build.class))}</span>`,
-      `<span class="meta-subclass" data-subclass-key="${escapeAttr(subKey)}"><span class="sub-glyph" aria-hidden="true">${subclassGlyphHtml(subKey, build.class)}</span>${escapeHtml(t('subclassWord'))}: ${escapeHtml(labelSubclass(build.subclass))}</span>`
+      `<span class="meta-idents">` +
+        `<span class="meta-class" data-class-key="${escapeAttr(classKey)}" role="img" aria-label="${escapeAttr(classLabel)}" title="${escapeAttr(classLabel)}">${classGlyphHtml(classKey)}</span>` +
+        `<span class="meta-subclass" data-subclass-key="${escapeAttr(subKey)}" role="img" aria-label="${escapeAttr(subclassLabel)}" title="${escapeAttr(subclassLabel)}">${subclassGlyphHtml(subKey, build.class)}</span>` +
+      `</span>`
     ];
     if (build.focus && build.focus.length) bits.push(`<span>${escapeHtml(build.focus.map(labelStyle).join(' · '))}</span>`);
     return `<div class="meta-line">${bits.join('')}</div>`;
@@ -2094,7 +2107,12 @@
     setText('#pvMods', t('pvMods'));
     setText('#pvStatus', t('pvStatus'));
     setText('#pvTitle', t('pvTitle'));
-    setText('#pvMeta', t('pvMeta'));
+    // #pvMeta ahora es el grupo de iconos de clase y subclase: se traduce su etiqueta accesible.
+    const pvMeta = document.getElementById('pvMeta');
+    if (pvMeta) {
+      pvMeta.setAttribute('aria-label', t('pvMeta'));
+      pvMeta.setAttribute('title', t('pvMeta'));
+    }
     setText('#pvLoadoutLabel', t('pvLoadoutLabel'));
     setText('#pvItem1', t('pvItem1'));
     setText('#pvItemSlot1', t('pvItemSlot1'));

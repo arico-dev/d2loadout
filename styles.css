@@ -430,13 +430,16 @@ h1 {
 .sheet-meta {
   display: flex;
   align-items: center;
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--text-soft);
+  gap: 7px;
+  margin-top: 5px;
+  min-height: 24px;
 }
-.sheet-meta .sub-glyph { color: var(--c-strand); margin-right: 6px; vertical-align: 0; }
+.sheet-meta .class-glyph,
+.sheet-meta .sub-glyph { display: inline-flex; align-items: center; }
+.sheet-meta .class-glyph svg,
+.sheet-meta .class-glyph img,
 .sheet-meta .sub-glyph svg,
-.sheet-meta .sub-glyph img { width: 18px; height: 18px; display: block; }
+.sheet-meta .sub-glyph img { width: 24px; height: 24px; display: block; }
 .sheet-champs { display: flex; flex: 0 0 auto; gap: 5px; }
 .champ {
   display: inline-flex;
@@ -1886,12 +1889,22 @@ h1 { color: #f3e9d2; }
   background: var(--bg-surface);
 }
 
-/* Meta: clase y subclase coloreadas */
-.meta-line .meta-class { color: var(--class-color); font-weight: 500; }
-.meta-line .meta-subclass { color: var(--subclass-color); font-weight: 500; }
-.sub-glyph { display: inline-flex; align-items: center; margin-right: 6px; vertical-align: -4px; }
-.sub-glyph svg,
-.sub-glyph img { width: 17px; height: 17px; display: block; }
+/* Meta: iconos de clase y subclase (solo icono, con etiqueta accesible) */
+.meta-idents { display: inline-flex; align-items: center; gap: 6px; }
+.meta-line .meta-class { color: var(--class-color); display: inline-flex; align-items: center; }
+.meta-line .meta-subclass { color: var(--subclass-color); display: inline-flex; align-items: center; }
+.meta-line .meta-class img,
+.meta-line .meta-class svg,
+.meta-line .meta-subclass img,
+.meta-line .meta-subclass svg { width: 20px; height: 20px; display: block; }
+.card-primary .meta-line .meta-class img,
+.card-primary .meta-line .meta-class svg,
+.card-primary .meta-line .meta-subclass img,
+.card-primary .meta-line .meta-subclass svg { width: 22px; height: 22px; }
+.alt-main .meta-line .meta-class img,
+.alt-main .meta-line .meta-class svg,
+.alt-main .meta-line .meta-subclass img,
+.alt-main .meta-line .meta-subclass svg { width: 17px; height: 17px; }
 
 /* Badges de afinidad más vivos */
 .fit-badge.fit-good {
