@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "buildCommand": "node scripts/build-static.mjs",
+  "outputDirectory": "dist",
   "redirects": [
     { "source": "/app/", "destination": "/app", "permanent": false },
     { "source": "/app.html", "destination": "/app", "permanent": false }

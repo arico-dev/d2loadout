@@ -18,6 +18,7 @@ admin-key.txt
 *.bak*
 *.tmp
 *.log
+dist/
 node_modules/
 Thumbs.db
 desktop.ini
