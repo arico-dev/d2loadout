@@ -1,6 +1,6 @@
 {
-  "name": "Destiny 2 Build Advisor",
-  "short_name": "Build Advisor",
+  "name": "D2 Loadout",
+  "short_name": "D2 Loadout",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",

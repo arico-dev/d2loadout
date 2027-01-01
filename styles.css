@@ -226,7 +226,7 @@ h1 {
 }
 
 /* ============================================================
-   Landing "Briefing de asalto" (página pública en /; el advisor vive en /app)
+   Landing "Briefing de asalto" (página pública en /; la app vive en /app)
    ============================================================ */
 /* Mientras se confirma la sesión de quien ya tiene cookie de login, no
    mostramos la landing para que el salto a /app no parpadee. */
@@ -635,7 +635,7 @@ html.auth-pending .landing { visibility: hidden; }
 .step-link:hover { color: var(--focus); }
 .step-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
-/* Cierre de la landing: acceso al advisor en /app */
+/* Cierre de la landing: acceso a la app en /app */
 .landing-handoff {
   display: flex;
   flex-wrap: wrap;

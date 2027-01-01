@@ -1,8 +1,10 @@
-﻿# Destiny 2 Build Advisor
+# D2 Loadout
+
+Sitio: [https://www.d2loadout.site/](https://www.d2loadout.site/)
 
 Aplicación para **seleccionar actividad antes de entrar + ver build recomendada** en Destiny 2.
 
-Diseñado para ser seguro: **no lee memoria del juego, no se inyecta, no automatiza nada**. Solo selector manual y datos oficiales de Bungie (solo lectura).
+Diseñada para ser segura: **no lee memoria del juego, no se inyecta, no automatiza nada**. Solo selector manual y datos oficiales de Bungie (solo lectura).
 
 ## Qué incluye
 
@@ -17,23 +19,24 @@ Diseñado para ser seguro: **no lee memoria del juego, no se inyecta, no automat
 
 ## Arquitectura
 
-La aplicación se ejecuta en Vercel y guarda builds, lista de cuentas autorizadas, likes y sesiones en Supabase. El navegador nunca recibe tokens ni claves del servidor. La lista de inventario muestra hasta 200 filas a la vez; la búsqueda y los filtros ayudan a acotar.
+D2 Loadout se ejecuta en Vercel y guarda builds, lista de cuentas autorizadas, likes y sesiones en Supabase. El navegador nunca recibe tokens ni claves del servidor. La lista de inventario muestra hasta 200 filas a la vez; la búsqueda y los filtros ayudan a acotar.
 
 ## Archivos
 
 - `index.html` – landing pública (`/`); redirige a `/app` si la sesión de Bungie está activa
-- `app.html` – UI del advisor (`/app`)
+- `app.html` – UI principal (`/app`)
 - `styles.css` – estilos
-- `js/i18n.js` – textos y utilidades de idioma compartidas por landing y advisor
+- `js/i18n.js` – textos y utilidades de idioma compartidas por landing y app
 - `js/landing.js` – idioma, acceso y salto de sesión de la landing
 - `js/data.js` – catálogo base de actividades, ítems y builds
 - `js/main.js` – lógica UI, recomendador, manifest, conexión de cuenta e inventario
 - `server.mjs` – servidor, proxy de solo lectura a Bungie, sesiones por visitante y API de builds publicadas
 - `api/app.js` – entrada de la función serverless para Vercel
+- `scripts/build-static.mjs` – genera el output estático público que publica Vercel
 - `vercel.json` – rewrites y cabeceras de seguridad para el despliegue
 - `supabase/schema.sql` – esquema de las tablas del servidor (builds, cuentas autorizadas, likes y sesiones)
 - `make-cert.ps1` – genera el certificado autofirmado local para HTTPS en desarrollo
-- `assets/` – iconos locales de campeones (fallback)
+- `assets/` – iconos, fuentes e imagen social
 - `.cert/`, `.cache/` y `.env` – datos locales y secretos del servidor, ignorados por git (no forman parte del repositorio)
 
 ## Seguridad / riesgo de ban
@@ -44,4 +47,8 @@ La aplicación se ejecuta en Vercel y guarda builds, lista de cuentas autorizada
 - No automatiza inputs.
 - Usa selector manual y API oficial de Bungie (solo lectura).
 
-Los overlays/herramientas externas no son baneables por sí mismos según la guía de Bungie, pero funciones de overlay pueden ser incompatibles; evitar siempre memory reading/injection/automation.
+D2 Loadout es una aplicación web independiente: no modifica el cliente del juego ni interactúa con él. Evitar siempre memory reading, injection o automation de terceros.
+
+## Problemas
+
+Para reportar un problema: [github.com/arico-dev/d2loadout/issues](https://github.com/arico-dev/d2loadout/issues).

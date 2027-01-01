@@ -71,7 +71,7 @@
   const abStatus = $('abStatus');
   const abList = $('abList');
 
-  const STORAGE_KEY = 'd2-build-advisor-mvp-v2';
+  const STORAGE_KEY = 'd2loadout-v2';
 
   // Config que anuncia el servidor (credenciales OAuth/API key en entorno) y estado de admin.
   let SERVER_CONFIG = { oauth: false, apiKey: false };
@@ -1730,7 +1730,7 @@
     if (logoutBtn) logoutBtn.textContent = t('logout');
     if (importBtn) importBtn.textContent = (LANG==='en' ? 'Import inventory' : 'Importar inventario');
 
-    // Footer del advisor
+    // Footer de la app
     setText('#footerNote', t('footerNote'));
     setText('#footerDim', t('footerDim'));
     setText('#footerIssues', t('footerIssues'));

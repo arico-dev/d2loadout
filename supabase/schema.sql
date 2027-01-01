@@ -1,4 +1,4 @@
--- Destiny 2 Build Advisor: almacenamiento en Supabase (Postgres)
+-- D2 Loadout: almacenamiento en Supabase (Postgres)
 -- Ejecutar una vez en Supabase Dashboard -> SQL Editor -> Run.
 -- El servidor Node accede con la secret key (service_role, salta RLS),
 -- por eso no se crean politicas para anon/authenticated: sin acceso directo

@@ -33,7 +33,7 @@ const CERT_DIR = path.join(__dirname, '.cert');
 const CACHE_DIR = (() => {
   const preferred = process.env.D2_CACHE_DIR ? path.resolve(process.env.D2_CACHE_DIR) : path.join(__dirname, '.cache');
   try { fs.mkdirSync(preferred, { recursive: true }); return preferred; } catch { /* fallback abajo */ }
-  const fallback = path.join(os.tmpdir(), 'destiny-build-advisor-cache');
+  const fallback = path.join(os.tmpdir(), 'd2loadout-cache');
   try { fs.mkdirSync(fallback, { recursive: true }); } catch { /* se intentará al escribir */ }
   return fallback;
 })();
@@ -1890,7 +1890,7 @@ async function handler(req, res) {
     }
 
     // ---- Static files ----
-    // La landing es la página pública en "/" y el advisor vive en "/app"
+    // La landing es la página pública en "/" y la app vive en "/app"
     // (mismo contrato que los rewrites de vercel.json).
     if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/app/' || pathname === '/app.html')) {
       res.writeHead(308, { Location: `/app${url.search}` });
@@ -1978,7 +1978,7 @@ if (!server) {
 }
 
 if (isMainModule) server.listen(PORT, HOST, () => {
-  console.log(`Destiny Build Advisor: ${scheme}://${HOST}:${PORT}/`);
+  console.log(`D2 Loadout: ${scheme}://${HOST}:${PORT}/`);
   if (scheme === 'https') {
     console.log('HTTPS activo con certificado autofirmado local (acepta el aviso del navegador la primera vez).');
   } else {

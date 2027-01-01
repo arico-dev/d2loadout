@@ -1,4 +1,4 @@
-// Landing pública ("/"). El advisor vive en "/app": los enlaces viejos con
+// Landing pública ("/"). La app vive en "/app": los enlaces viejos con
 // parámetros de la app se redirigen directo, y una sesión de Bungie activa
 // salta la landing.
 (() => {
