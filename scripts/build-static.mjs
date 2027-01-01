@@ -11,7 +11,7 @@ const out = path.join(root, 'dist');
 await fs.rm(out, { recursive: true, force: true });
 await fs.mkdir(out, { recursive: true });
 
-for (const file of ['index.html', 'app.html', 'styles.css', 'favicon.ico', 'robots.txt']) {
+for (const file of ['index.html', 'app.html', 'faq.html', 'privacidad.html', 'terminos.html', 'styles.css', 'favicon.ico', 'robots.txt', 'sitemap.xml']) {
   await fs.copyFile(path.join(root, file), path.join(out, file));
 }
 for (const dir of ['assets', 'js']) {

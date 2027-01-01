@@ -5,12 +5,17 @@
   <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <title>D2 Loadout — builds listas para DIM</title>
-  <meta name="description" content="D2 Loadout: selecciona actividad y modificadores en Destiny 2, mira la build recomendada, revisa tu inventario de Bungie (solo lectura) y copia el loadout listo para importar en DIM." />
+  <title>D2 Loadout — Elige tu build para Destiny 2</title>
+  <meta name="description" content="D2 Loadout: elige actividad, variante y modificadores en Destiny 2, consulta la build recomendada, revisa tu inventario de Bungie (solo lectura) y copia el loadout para DIM." />
+  <link rel="canonical" href="https://www.d2loadout.site/app" />
+  <link rel="alternate" hreflang="es-ES" href="https://www.d2loadout.site/app?lang=es-es" />
+  <link rel="alternate" hreflang="es-MX" href="https://www.d2loadout.site/app" />
+  <link rel="alternate" hreflang="en" href="https://www.d2loadout.site/app?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://www.d2loadout.site/app" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="D2 Loadout" />
-  <meta property="og:title" content="D2 Loadout — Entra con la build puesta" />
-  <meta property="og:description" content="Selecciona actividad y modificadores: build recomendada, checklist contra tu inventario y loadout listo para importar en DIM." />
+  <meta property="og:title" content="D2 Loadout — Builds por actividad para Destiny 2" />
+  <meta property="og:description" content="Elige actividad y modificadores: build recomendada, checklist contra tu inventario y loadout listo para DIM." />
   <meta property="og:url" content="https://www.d2loadout.site/app" />
   <meta property="og:image" content="https://www.d2loadout.site/assets/og-card.png" />
   <meta property="og:image:type" content="image/png" />
@@ -21,7 +26,7 @@
   <meta property="og:locale:alternate" content="es_ES" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="D2 Loadout — Entra con la build puesta" />
+  <meta name="twitter:title" content="D2 Loadout — Builds por actividad para Destiny 2" />
   <meta name="twitter:description" content="Build recomendada por actividad y modificadores, checklist contra tu inventario y loadout listo para DIM." />
   <meta name="twitter:image" content="https://www.d2loadout.site/assets/og-card.png" />
   <meta name="theme-color" content="#0c1116" />
@@ -35,7 +40,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
+<body data-page="app">
   <header class="topbar">
     <div class="topbar-inner">
       <div class="title-block">
@@ -190,7 +195,12 @@
     <footer class="app-footer">
       <span id="footerNote">Proyecto de fans, sin afiliación con Bungie.</span>
       <span id="footerDim">DIM es marca de Destiny Item Manager.</span>
-      <a id="footerIssues" href="https://github.com/arico-dev/d2loadout/issues" target="_blank" rel="noopener noreferrer">Reportar un problema</a>
+      <nav class="footer-links" id="footerLinks" aria-label="Enlaces del sitio">
+        <a id="footerFaq" href="/faq">FAQ</a>
+        <a id="footerPrivacy" href="/privacidad">Privacidad</a>
+        <a id="footerTerms" href="/terminos">Términos</a>
+        <a id="footerIssues" href="https://github.com/arico-dev/d2loadout/issues" target="_blank" rel="noopener noreferrer">Reportar un problema</a>
+      </nav>
     </footer>
   </div>
 

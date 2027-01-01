@@ -3,3 +3,5 @@ Allow: /
 Disallow: /api/
 Disallow: /oauth/
 Disallow: /healthz
+
+Sitemap: https://www.d2loadout.site/sitemap.xml

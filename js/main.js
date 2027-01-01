@@ -1733,7 +1733,12 @@
     // Footer de la app
     setText('#footerNote', t('footerNote'));
     setText('#footerDim', t('footerDim'));
+    setText('#footerFaq', t('footerFaq'));
+    setText('#footerPrivacy', t('footerPrivacy'));
+    setText('#footerTerms', t('footerTerms'));
     setText('#footerIssues', t('footerIssues'));
+    const footerLinks = document.getElementById('footerLinks');
+    if (footerLinks) footerLinks.setAttribute('aria-label', t('footerLinksLabel'));
 
     const safety = document.querySelector('.safety-note');
     if (safety) safety.textContent = (LANG==='en' ? 'Manual selection, no game memory reading.' : 'Selección manual, sin leer memoria del juego.');

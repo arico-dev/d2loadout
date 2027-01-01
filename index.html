@@ -6,6 +6,11 @@
   <meta name="color-scheme" content="dark" />
   <title>D2 Loadout — builds listas para DIM</title>
   <meta name="description" content="D2 Loadout: selecciona actividad y modificadores en Destiny 2, mira la build recomendada, revisa tu inventario de Bungie (solo lectura) y copia el loadout listo para importar en DIM." />
+  <link rel="canonical" href="https://www.d2loadout.site/" />
+  <link rel="alternate" hreflang="es-ES" href="https://www.d2loadout.site/?lang=es-es" />
+  <link rel="alternate" hreflang="es-MX" href="https://www.d2loadout.site/" />
+  <link rel="alternate" hreflang="en" href="https://www.d2loadout.site/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://www.d2loadout.site/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="D2 Loadout" />
   <meta property="og:title" content="D2 Loadout — Entra con la build puesta" />
@@ -35,6 +40,41 @@
   <link rel="stylesheet" href="./styles.css" />
   <script src="./js/i18n.js"></script>
   <script src="./js/landing.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://www.d2loadout.site/#website",
+        "url": "https://www.d2loadout.site/",
+        "name": "D2 Loadout",
+        "description": "Builds recomendadas de Destiny 2 por actividad y modificadores, checklist contra tu inventario de Bungie (solo lectura) y loadout listo para DIM.",
+        "inLanguage": ["es-ES", "es-MX", "en"],
+        "publisher": { "@id": "https://www.d2loadout.site/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://www.d2loadout.site/#organization",
+        "name": "D2 Loadout",
+        "url": "https://www.d2loadout.site/",
+        "sameAs": ["https://github.com/arico-dev/d2loadout"]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://www.d2loadout.site/#webapp",
+        "name": "D2 Loadout",
+        "url": "https://www.d2loadout.site/",
+        "description": "Selector de actividad y builds recomendadas para Destiny 2: recomendación por modificadores, checklist contra tu inventario de Bungie (solo lectura) y loadout para importar en DIM.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "isAccessibleForFree": true,
+        "inLanguage": ["es-ES", "es-MX", "en"],
+        "publisher": { "@id": "https://www.d2loadout.site/#organization" }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -196,7 +236,12 @@
       <footer class="app-footer landing-footer">
         <span id="footerNote">Proyecto de fans, sin afiliación con Bungie.</span>
         <span id="footerDim">DIM es marca de Destiny Item Manager.</span>
-        <a id="footerIssues" href="https://github.com/arico-dev/d2loadout/issues" target="_blank" rel="noopener noreferrer">Reportar un problema</a>
+        <nav class="footer-links" id="footerLinks" aria-label="Enlaces del sitio">
+          <a id="footerFaq" href="/faq">FAQ</a>
+          <a id="footerPrivacy" href="/privacidad">Privacidad</a>
+          <a id="footerTerms" href="/terminos">Términos</a>
+          <a id="footerIssues" href="https://github.com/arico-dev/d2loadout/issues" target="_blank" rel="noopener noreferrer">Reportar un problema</a>
+        </nav>
       </footer>
     </div>
   </main>

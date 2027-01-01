@@ -142,7 +142,12 @@
     if (steps) steps.setAttribute('aria-label', t('landingHow'));
     setText('#footerNote', t('footerNote'));
     setText('#footerDim', t('footerDim'));
+    setText('#footerFaq', t('footerFaq'));
+    setText('#footerPrivacy', t('footerPrivacy'));
+    setText('#footerTerms', t('footerTerms'));
     setText('#footerIssues', t('footerIssues'));
+    const footerLinks = document.getElementById('footerLinks');
+    if (footerLinks) footerLinks.setAttribute('aria-label', t('footerLinksLabel'));
     for (const link of document.querySelectorAll('[data-app-link]')) {
       link.setAttribute('href', appHref());
     }

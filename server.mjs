@@ -87,7 +87,8 @@ const MIME = {
   '.ico': 'image/x-icon',
   '.webp': 'image/webp',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8'
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8'
 };
 
 // ---------- OAuth: sesiones por visitante (cookie HttpOnly -> fichero .cache/sessions.json) ----------
@@ -1892,8 +1893,19 @@ async function handler(req, res) {
     // ---- Static files ----
     // La landing es la página pública en "/" y la app vive en "/app"
     // (mismo contrato que los rewrites de vercel.json).
-    if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/app/' || pathname === '/app.html')) {
-      res.writeHead(308, { Location: `/app${url.search}` });
+    const staticRedirects = {
+      '/index.html': `/${url.search}`,
+      '/app/': `/app${url.search}`,
+      '/app.html': `/app${url.search}`,
+      '/faq/': `/faq${url.search}`,
+      '/faq.html': `/faq${url.search}`,
+      '/privacidad/': `/privacidad${url.search}`,
+      '/privacidad.html': `/privacidad${url.search}`,
+      '/terminos/': `/terminos${url.search}`,
+      '/terminos.html': `/terminos${url.search}`
+    };
+    if ((req.method === 'GET' || req.method === 'HEAD') && staticRedirects[pathname]) {
+      res.writeHead(308, { Location: staticRedirects[pathname] });
       return res.end();
     }
     let decoded;
@@ -1907,14 +1919,25 @@ async function handler(req, res) {
       res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end('Forbidden');
     }
-    const relativePath = decoded === '/' ? '/index.html' : (decoded === '/app' ? '/app.html' : decoded);
+    const cleanRoutes = {
+      '/': '/index.html',
+      '/app': '/app.html',
+      '/faq': '/faq.html',
+      '/privacidad': '/privacidad.html',
+      '/terminos': '/terminos.html'
+    };
+    const relativePath = cleanRoutes[decoded] || decoded;
     // Allowlist de estáticos públicos: nunca exponer server.mjs, api/, configs,
     // esquema SQL, Dockerfile ni archivos de test desde el handler.
     const isPublicStatic = relativePath === '/index.html'
       || relativePath === '/app.html'
+      || relativePath === '/faq.html'
+      || relativePath === '/privacidad.html'
+      || relativePath === '/terminos.html'
       || relativePath === '/styles.css'
       || relativePath === '/favicon.ico'
       || relativePath === '/robots.txt'
+      || relativePath === '/sitemap.xml'
       || /^\/(?:assets|js)\/[A-Za-z0-9._/-]+$/.test(relativePath);
     if (!isPublicStatic) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });

@@ -4,11 +4,21 @@
   "buildCommand": "node scripts/build-static.mjs",
   "outputDirectory": "dist",
   "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/app/", "destination": "/app", "permanent": false },
-    { "source": "/app.html", "destination": "/app", "permanent": false }
+    { "source": "/app.html", "destination": "/app", "permanent": false },
+    { "source": "/faq/", "destination": "/faq", "permanent": true },
+    { "source": "/faq.html", "destination": "/faq", "permanent": true },
+    { "source": "/privacidad/", "destination": "/privacidad", "permanent": true },
+    { "source": "/privacidad.html", "destination": "/privacidad", "permanent": true },
+    { "source": "/terminos/", "destination": "/terminos", "permanent": true },
+    { "source": "/terminos.html", "destination": "/terminos", "permanent": true }
   ],
   "rewrites": [
     { "source": "/app", "destination": "/app.html" },
+    { "source": "/faq", "destination": "/faq.html" },
+    { "source": "/privacidad", "destination": "/privacidad.html" },
+    { "source": "/terminos", "destination": "/terminos.html" },
     { "source": "/oauth/callback", "destination": "/api/app" },
     { "source": "/healthz", "destination": "/api/app" },
     { "source": "/server.mjs", "destination": "/api/app" },

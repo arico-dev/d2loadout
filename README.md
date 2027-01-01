@@ -25,6 +25,11 @@ D2 Loadout se ejecuta en Vercel y guarda builds, lista de cuentas autorizadas, l
 
 - `index.html` – landing pública (`/`); redirige a `/app` si la sesión de Bungie está activa
 - `app.html` – UI principal (`/app`)
+- `faq.html` – preguntas frecuentes (`/faq`)
+- `privacidad.html` – política de privacidad (`/privacidad`)
+- `terminos.html` – términos de uso (`/terminos`)
+- `sitemap.xml` – sitemap público para buscadores
+- `robots.txt` – reglas de rastreo y referencia al sitemap
 - `styles.css` – estilos
 - `js/i18n.js` – textos y utilidades de idioma compartidas por landing y app
 - `js/landing.js` – idioma, acceso y salto de sesión de la landing

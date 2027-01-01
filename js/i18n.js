@@ -33,11 +33,16 @@
       pvCaption: 'Vista previa de una build recomendada para Ocaso Gran Maestro: Titán Atadura, Banner of War, con Síntoceps y Terminadeseos. La checklist marca el equipo que tienes y el que te falta.',
       pageTitle: 'D2 Loadout — builds listas para DIM',
       metaDescription: 'D2 Loadout: elige actividad y modificadores en Destiny 2, mira la build recomendada, revisa tu inventario de Bungie (solo lectura) y copia el loadout listo para importar en DIM.',
+      appPageTitle: 'D2 Loadout — Elige tu build para Destiny 2',
+      appMetaDescription: 'D2 Loadout: elige actividad, variante y modificadores en Destiny 2, consulta la build recomendada, revisa tu inventario de Bungie (solo lectura) y copia el loadout para DIM.',
       ogTitle: 'D2 Loadout — Entra con la build puesta',
       ogDescription: 'Elige actividad y modificadores: build recomendada, checklist contra tu inventario y loadout listo para importar en DIM.',
+      appOgTitle: 'D2 Loadout — Builds por actividad para Destiny 2',
+      appOgDescription: 'Elige actividad y modificadores: build recomendada, checklist contra tu inventario y loadout listo para DIM.',
       ogImageAlt: 'D2 Loadout: entra con la build puesta. Vista previa de una build de Destiny 2 lista para DIM.',
       twitterDescription: 'Build recomendada por actividad y modificadores, checklist contra tu inventario y loadout listo para DIM.',
       footerNote: 'Proyecto de fans, sin afiliación con Bungie.', footerDim: 'DIM es marca de Destiny Item Manager.', footerIssues: 'Reportar un problema',
+      footerFaq: 'FAQ', footerPrivacy: 'Privacidad', footerTerms: 'Términos', footerLinksLabel: 'Enlaces del sitio',
       setBonusWord: 'Set bonus', piecesWord: 'piezas',
       copyTitle: 'Copia un enlace para compartir esta build por DM',
       shareUnavailable: 'No se pudo copiar. Enlace:',
@@ -223,11 +228,16 @@
       pvCaption: 'Preview of a recommended build for Grandmaster Nightfall: Strand Titan, Banner of War, with Synthoceps and Wish-Ender. The checklist shows gear you have and gear you are missing.',
       pageTitle: 'D2 Loadout — builds ready for DIM',
       metaDescription: 'D2 Loadout: pick an activity and modifiers in Destiny 2, see the recommended build, check your Bungie inventory (read-only) and copy a loadout ready to import into DIM.',
+      appPageTitle: 'D2 Loadout — Pick your Destiny 2 build',
+      appMetaDescription: 'D2 Loadout: choose an activity, variant and modifiers in Destiny 2, see the recommended build, check your Bungie inventory (read-only) and copy a DIM-ready loadout.',
       ogTitle: 'D2 Loadout — Walk in with the build ready',
       ogDescription: 'Pick an activity and modifiers: recommended build, checklist against your inventory and a loadout ready to import into DIM.',
+      appOgTitle: 'D2 Loadout — Builds by activity for Destiny 2',
+      appOgDescription: 'Pick an activity and modifiers: recommended build, checklist against your inventory and a DIM-ready loadout.',
       ogImageAlt: 'D2 Loadout: walk in with the build ready. Preview of a Destiny 2 build ready for DIM.',
       twitterDescription: 'Recommended build per activity and modifiers, checklist against your inventory and a loadout ready for DIM.',
       footerNote: 'Fan project, not affiliated with Bungie.', footerDim: 'DIM is a trademark of Destiny Item Manager.', footerIssues: 'Report an issue',
+      footerFaq: 'FAQ', footerPrivacy: 'Privacy', footerTerms: 'Terms', footerLinksLabel: 'Site links',
       setBonusWord: 'Set bonus', piecesWord: 'pieces',
       copyTitle: 'Copy a link to share this build in a DM',
       shareUnavailable: 'Could not copy. Link:',
@@ -405,7 +415,9 @@
     pvCheck1: 'Tienes Sinteceps',
     pvCaption: 'Vista previa de una build recomendada para Ocaso Gran Maestro: Titán Atadura, Banner of War, con Sinteceps y Terminadeseos. La checklist marca el equipo que tienes y el que te falta.',
     metaDescription: 'D2 Loadout: selecciona actividad y modificadores en Destiny 2, mira la build recomendada, revisa tu inventario de Bungie (solo lectura) y copia el loadout listo para importar en DIM.',
+    appMetaDescription: 'D2 Loadout: selecciona actividad, variante y modificadores en Destiny 2, consulta la build recomendada, revisa tu inventario de Bungie (solo lectura) y copia el loadout para DIM.',
     ogDescription: 'Selecciona actividad y modificadores: build recomendada, checklist contra tu inventario y loadout listo para importar en DIM.',
+    appOgDescription: 'Selecciona actividad y modificadores: build recomendada, checklist contra tu inventario y loadout listo para DIM.',
     watchVideo: 'Ver demostración',
     shareUnavailable: 'No se pudo copiar. Link:',
     invImport: 'Presiona "Importar inventario" para cargar tus armas, exóticos y armaduras desde Bungie.',
@@ -439,18 +451,18 @@
     return '';
   }
 
+  // Idioma por defecto: español de México (contenido estático de la landing).
+  // No se usa navigator.language para que la URL pública sea estable e
+  // indexable; el idioma cambia con ?lang= o con el selector guardado.
+  const DEFAULT_LANG = 'es-mx';
+
   function detectLang() {
     try {
       const params = new URLSearchParams(location.search);
       const forced = langVariant(params.get('lang') || localStorage.getItem('d2-lang') || '');
       if (forced) return forced;
     } catch {}
-    const prefs = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || 'es'];
-    for (const l of prefs) {
-      const v = langVariant(l);
-      if (v) return v;
-    }
-    return 'es-mx';
+    return DEFAULT_LANG;
   }
 
   function translator(langOrGetter) {
@@ -461,23 +473,49 @@
     };
   }
 
+  // URL canónica pública de la página actual: descarta parámetros de app/build
+  // y solo conserva ?lang= cuando el idioma está explícito en la URL.
+  function canonicalUrl() {
+    const origin = 'https://www.d2loadout.site';
+    let path = location.pathname
+      .replace(/\/index\.html$/i, '/')
+      .replace(/\.html$/i, '');
+    if (!path.startsWith('/')) path = '/' + path;
+    if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
+    let out = origin + path;
+    const rawLang = new URLSearchParams(location.search).get('lang');
+    const explicit = langVariant(rawLang);
+    // es-MX es el idioma por defecto y su URL canónica es la ruta base.
+    if (explicit && explicit !== DEFAULT_LANG) out += `?lang=${encodeURIComponent(explicit)}`;
+    return out;
+  }
+
   // Título, descripción y metadatos sociales según el idioma activo.
   function applyMeta(lang) {
     const t = translator(lang);
+    const isApp = !!(document.body && document.body.dataset.page === 'app');
+    const titleKey = isApp ? 'appPageTitle' : 'pageTitle';
+    const descKey = isApp ? 'appMetaDescription' : 'metaDescription';
+    const ogTitleKey = isApp ? 'appOgTitle' : 'ogTitle';
+    const ogDescKey = isApp ? 'appOgDescription' : 'ogDescription';
     document.documentElement.lang = lang;
     const setMeta = (attr, key, val) => {
       const el = document.head.querySelector(`meta[${attr}="${key}"]`);
       if (el) el.setAttribute('content', val);
     };
-    document.title = t('pageTitle');
-    setMeta('name', 'description', t('metaDescription'));
-    setMeta('property', 'og:title', t('ogTitle'));
-    setMeta('property', 'og:description', t('ogDescription'));
+    document.title = t(titleKey);
+    setMeta('name', 'description', t(descKey));
+    setMeta('property', 'og:title', t(ogTitleKey));
+    setMeta('property', 'og:description', t(ogDescKey));
     setMeta('property', 'og:image:alt', t('ogImageAlt'));
     setMeta('property', 'og:locale', lang === 'en' ? 'en_US' : lang === 'es-es' ? 'es_ES' : 'es_MX');
-    setMeta('name', 'twitter:title', t('ogTitle'));
+    setMeta('name', 'twitter:title', t(ogTitleKey));
     setMeta('name', 'twitter:description', t('twitterDescription'));
+    const canonical = canonicalUrl();
+    const canonicalEl = document.head.querySelector('link[rel="canonical"]');
+    if (canonicalEl) canonicalEl.setAttribute('href', canonical);
+    setMeta('property', 'og:url', canonical);
   }
 
-  window.D2I18N = { UI, langVariant, detectLang, translator, applyMeta };
+  window.D2I18N = { UI, DEFAULT_LANG, langVariant, detectLang, translator, applyMeta, canonicalUrl };
 })();
