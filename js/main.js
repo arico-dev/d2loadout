@@ -863,7 +863,10 @@
 
   function likeButtonHtml(build, liked, likes, compact = false) {
     const label = liked ? t('savedByYou') : t('like');
-    return `<button type="button" class="like-btn ${compact ? 'like-btn-compact' : ''} ${liked ? 'liked' : ''}" data-like="${escapeAttr(build.id)}" aria-pressed="${liked}" aria-label="${escapeHtml((liked ? t('dislike') : t('like')) + ' ' + build.name)}" title="${liked ? escapeHtml(t('savedByYou')) : escapeHtml(t('save'))}"><span class="like-icon" aria-hidden="true">${ICON_HEART}</span><span class="like-text">${escapeHtml(label)}</span><span class="like-count">${likes}</span></button>`;
+    // El nombre accesible debe incluir el texto visible completo (etiqueta + contador)
+    // para cumplir label-content-name-mismatch; el contexto de la build va al final.
+    const accessibleName = `${label} ${likes} — ${build.name}`;
+    return `<button type="button" class="like-btn ${compact ? 'like-btn-compact' : ''} ${liked ? 'liked' : ''}" data-like="${escapeAttr(build.id)}" aria-pressed="${liked}" aria-label="${escapeAttr(accessibleName)}" title="${liked ? escapeHtml(t('savedByYou')) : escapeHtml(t('save'))}"><span class="like-icon" aria-hidden="true">${ICON_HEART}</span><span class="like-text">${escapeHtml(label)}</span> <span class="like-count">${likes}</span></button>`;
   }
 
   function copyButtonHtml(build) {
@@ -1191,6 +1194,7 @@
       const active = v === state.view;
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
       if (active && recommendationsEl) recommendationsEl.setAttribute('aria-labelledby', tab.id || 'results-title');
     }
   }
@@ -1707,6 +1711,7 @@
     setOption('#subclassSelect','Prismática', LANG==='en'?'Prismatic':'Prismática');
 
     setText('#mods-label', t('mods'));
+    setLabelFor('modSearch', String(t('modsSearch') || '').replace(/\s*(?:…|\.\.\.)$/, ''));
     if (resetModsBtn) resetModsBtn.textContent = (LANG==='en' ? 'Reset mods' : 'Restablecer mods');
     if (resetBtn) resetBtn.textContent = (LANG==='en' ? 'Reset all' : 'Restablecer todo');
 
@@ -2516,6 +2521,21 @@
     return false;
   }
 
+  function setAdminBackgroundInert(inert) {
+    for (const el of [document.querySelector('.topbar'), $('app')]) {
+      if (!el) continue;
+      if (inert) el.setAttribute('inert', '');
+      else el.removeAttribute('inert');
+    }
+  }
+
+  function getAdminFocusable() {
+    const dialog = adminModal?.querySelector('.admin-dialog');
+    if (!dialog) return [];
+    return Array.from(dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+      .filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+  }
+
   function openAdmin() {
     if (!adminModal) return;
     // Defensa extra en cliente: el botón está oculto y el servidor valida igualmente.
@@ -2526,9 +2546,11 @@
     adminModal.hidden = false;
     adminModal.classList.add('open');
     document.body.classList.add('admin-modal-open');
+    setAdminBackgroundInert(true);
     setAdminStatus(adminLoginStatus, '', false);
     showAdminLogin();
     if (adminGateText) adminGateText.textContent = t('adminChecking');
+    adminCloseBtn?.focus();
     verifyAdminAccess();
   }
 
@@ -2537,6 +2559,7 @@
     adminModal.hidden = true;
     adminModal.classList.remove('open');
     document.body.classList.remove('admin-modal-open');
+    setAdminBackgroundInert(false);
     setAdminStatus(adminLoginStatus, '', false);
     if (adminOpenBtn && !adminOpenBtn.hidden) adminOpenBtn.focus();
   }
@@ -2579,7 +2602,29 @@
     });
   }
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && adminModal && !adminModal.hidden) closeAdmin();
+    if (!adminModal || adminModal.hidden) return;
+    if (e.key === 'Escape') { closeAdmin(); return; }
+    if (e.key !== 'Tab') return;
+    const dialog = adminModal.querySelector('.admin-dialog');
+    const focusable = getAdminFocusable();
+    if (!dialog || !focusable.length) { e.preventDefault(); return; }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (!dialog.contains(active) || !focusable.includes(active)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+      return;
+    }
+    if (e.shiftKey && active === first) {
+      e.preventDefault();
+      last.focus();
+      return;
+    }
+    if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
   });
   if (adminConnectBtn) adminConnectBtn.addEventListener('click', async () => {
     setAdminStatus(adminLoginStatus, '', false);

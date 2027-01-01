@@ -746,7 +746,7 @@ html.auth-pending .landing { visibility: hidden; }
   color: var(--text-muted);
   font-size: 12px;
 }
-.app-footer a { color: var(--text-soft); text-underline-offset: 3px; }
+.app-footer a { display: inline-flex; align-items: center; min-height: 24px; color: var(--text-soft); text-underline-offset: 3px; }
 .app-footer a:hover { color: var(--accent); }
 .landing-footer { margin-top: 30px; }
 .mobile-activity {
@@ -1691,12 +1691,15 @@ summary:focus-visible {
 }
 .alt-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .alt-main .meta-line { margin-bottom: 2px; font-size: 12px; }
-.alt-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.alt-name { font-size: 14px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .alt-meta-right {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Checklist item states */
@@ -2301,6 +2304,7 @@ h1 { color: #f3e9d2; }
   /* En columna, el ítem flex-start no se clampea: sin esto, una razón larga
      (nowrap) desborda el viewport en pantallas estrechas. */
   .alt-main { max-width: 100%; }
+  .alt-meta-right { width: 100%; justify-content: flex-start; row-gap: 6px; }
 }
 
 /* ---- Admin: publicar builds ---- */
@@ -2734,6 +2738,23 @@ select:focus-visible,
 }
 .btn-small:hover {
   background: rgba(255, 255, 255, 0.06);
+}
+/* La caja unificada de .btn-small pisa el fondo de .admin-primary si queda
+   antes en la cascada; reforzamos el selector para mantener el contraste. */
+.btn-small.admin-primary {
+  color: #1a1710;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.btn-small.admin-primary:hover {
+  color: #1a1710;
+  background: var(--focus);
+  border-color: var(--focus);
+}
+.btn-small.admin-primary:disabled {
+  color: #1a1710;
+  background: var(--accent);
+  opacity: 0.6;
 }
 .chip {
   border-radius: 999px;

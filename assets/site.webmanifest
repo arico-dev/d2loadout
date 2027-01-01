@@ -1,8 +1,8 @@
 {
   "name": "Destiny 2 Build Advisor",
   "short_name": "Build Advisor",
-  "start_url": ".",
-  "scope": ".",
+  "start_url": "/app",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0c1116",
   "theme_color": "#0c1116",
