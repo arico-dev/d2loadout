@@ -9,6 +9,12 @@
     { "source": "/app", "destination": "/app.html" },
     { "source": "/oauth/callback", "destination": "/api/app" },
     { "source": "/healthz", "destination": "/api/app" },
+    { "source": "/server.mjs", "destination": "/api/app" },
+    { "source": "/Dockerfile", "destination": "/api/app" },
+    { "source": "/supabase/(.*)", "destination": "/api/app" },
+    { "source": "/make-cert.ps1", "destination": "/api/app" },
+    { "source": "/README.md", "destination": "/api/app" },
+    { "source": "/package.json", "destination": "/api/app" },
     { "source": "/api/(.*)", "destination": "/api/app" },
     { "source": "/Platform/(.*)", "destination": "/api/app" },
     { "source": "/common/(.*)", "destination": "/api/app" }

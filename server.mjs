@@ -85,7 +85,9 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
-  '.webp': 'image/webp'
+  '.webp': 'image/webp',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8'
 };
 
 // ---------- OAuth: sesiones por visitante (cookie HttpOnly -> fichero .cache/sessions.json) ----------
@@ -837,8 +839,18 @@ const RATE_LIMITS = {
 const rateBuckets = new Map();
 
 function getClientIp(req) {
-  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-  const ip = forwarded || String(req.headers['x-real-ip'] || '').trim() || (req.socket && req.socket.remoteAddress) || 'unknown';
+  // Solo confiamos en cabeceras de proxy cuando la app corre detrás de uno
+  // (Vercel o TRUST_PROXY=1). El proxy agrega el IP real al final de
+  // X-Forwarded-For; usar el primer salto permitía rotar el header y saltar
+  // el rate limit. Sin proxy de confianza, usamos el socket directamente.
+  const trustProxy = process.env.TRUST_PROXY === '1' || !!process.env.VERCEL;
+  let ip = '';
+  if (trustProxy) {
+    const hops = String(req.headers['x-forwarded-for'] || '')
+      .split(',').map(v => v.trim()).filter(Boolean);
+    ip = hops.length ? hops[hops.length - 1] : String(req.headers['x-real-ip'] || '').split(',')[0].trim();
+  }
+  if (!ip) ip = String((req.socket && req.socket.remoteAddress) || 'unknown');
   return ip.startsWith('::ffff:') ? ip.slice(7) : ip;
 }
 
@@ -891,24 +903,54 @@ async function fetchWithLimit(url, headers, maxBytes = 5 * 1024 * 1024) {
 }
 
 function readJsonBody(req) {
+  // Exigir JSON además de validar Origin/Sec-Fetch-Site: un formulario
+  // cross-site no puede mandar application/json sin preflight CORS.
+  const ct = String(req.headers['content-type'] || '').toLowerCase();
+  if (!ct.startsWith('application/json')) {
+    req.resume();
+    return Promise.reject(Object.assign(new Error('Content-Type debe ser application/json.'), { statusCode: 415 }));
+  }
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
-    req.on('data', c => {
+    let done = false;
+    const fail = (err) => {
+      if (done) return;
+      done = true;
+      req.removeListener('data', onData);
+      req.removeListener('end', onEnd);
+      req.resume();
+      reject(err);
+    };
+    const onData = (c) => {
+      if (done) return;
       size += c.length;
-      if (size > 1024 * 1024) { reject(new Error('Body too large')); req.destroy(); return; }
+      if (size > 1024 * 1024) {
+        fail(Object.assign(new Error('El cuerpo de la solicitud es demasiado grande.'), { statusCode: 413 }));
+        return;
+      }
       chunks.push(c);
-    });
-    req.on('end', () => {
+    };
+    const onEnd = () => {
+      if (done) return;
+      done = true;
       try {
         const raw = Buffer.concat(chunks).toString('utf8');
         resolve(raw ? JSON.parse(raw) : {});
-      } catch (err) {
-        reject(new Error('JSON inválido'));
+      } catch {
+        reject(Object.assign(new Error('JSON inválido'), { statusCode: 400 }));
       }
-    });
-    req.on('error', reject);
+    };
+    req.on('data', onData);
+    req.on('end', onEnd);
+    req.on('error', (err) => fail(err));
   });
+}
+
+function sendBodyError(res, e) {
+  const status = (e && e.statusCode) || 400;
+  const error = status === 413 ? 'too_large' : status === 415 ? 'unsupported_media_type' : 'bad_request';
+  return sendJson(res, status, { error, message: (e && e.message) || 'Solicitud inválida.' });
 }
 
 // ---------- Bungie token handling ----------
@@ -1048,8 +1090,10 @@ function isSameOriginRequest(req) {
   if (!origin) return true;
   try {
     const o = new URL(origin);
-    const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
-    return o.host === host;
+    // Comparar contra Host (fijado por el navegador según el destino real) y
+    // no contra X-Forwarded-Host, que un cliente puede falsificar.
+    const host = String(req.headers.host || '').trim().toLowerCase();
+    return !!host && o.host.toLowerCase() === host;
   } catch {
     return false;
   }
@@ -1250,7 +1294,7 @@ async function handler(req, res) {
       if (!isSameOriginRequest(req)) return sendJson(res, 403, { error: 'origin', message: 'Origen no permitido.' });
       if (!checkRateLimit('oauth-start', req, res)) return;
       let body;
-      try { body = await readJsonBody(req); } catch (e) { return sendJson(res, 400, { error: 'bad_request', message: e.message }); }
+      try { body = await readJsonBody(req); } catch (e) { return sendBodyError(res, e); }
       let clientId, apiKey, redirectUri;
       if (SERVER_OAUTH) {
         // Modo servidor (hosting): credenciales solo en variables de entorno.
@@ -1461,7 +1505,7 @@ async function handler(req, res) {
         return sendJson(res, 403, { error: 'origin', message: 'Origen no permitido.' });
       }
       let body;
-      try { body = await readJsonBody(req); } catch (e) { return sendJson(res, 400, { error: 'bad_request', message: e.message }); }
+      try { body = await readJsonBody(req); } catch (e) { return sendBodyError(res, e); }
       const buildId = String(body.buildId || '').trim();
       const liked = body.liked === true;
       if (!/^[a-z0-9_-]{1,80}$/i.test(buildId) || typeof body.liked !== 'boolean') {
@@ -1559,7 +1603,7 @@ async function handler(req, res) {
       const list = loadAdminBuilds();
       if (pathname === '/api/admin/builds' && req.method === 'POST') {
         let body;
-        try { body = await readJsonBody(req); } catch (e) { return sendJson(res, 400, { error: 'bad_request', message: e.message }); }
+        try { body = await readJsonBody(req); } catch (e) { return sendBodyError(res, e); }
         let build;
         try { build = normalizeAdminBuild(body); } catch (e) { return sendJson(res, 400, { error: 'validation', message: e.message }); }
         if (supabaseActive) {
@@ -1578,7 +1622,7 @@ async function handler(req, res) {
         if (idx === -1) return sendJson(res, 404, { error: 'not_found', message: 'Build no encontrada.' });
         if (req.method === 'PUT') {
           let body;
-          try { body = await readJsonBody(req); } catch (e) { return sendJson(res, 400, { error: 'bad_request', message: e.message }); }
+          try { body = await readJsonBody(req); } catch (e) { return sendBodyError(res, e); }
           let build;
           try { build = normalizeAdminBuild(body, list[idx]); } catch (e) { return sendJson(res, 400, { error: 'validation', message: e.message }); }
           if (supabaseActive) {
@@ -1757,6 +1801,18 @@ async function handler(req, res) {
       if (!pathname.startsWith('/common/destiny2_content/')) {
         return sendJson(res, 404, { error: 'not_found', message: 'Recurso no encontrado.' });
       }
+      // Bloquear traversal (incluso percent-encoded o doblemente codificado)
+      // antes de reenviar al upstream.
+      let commonPath = pathname;
+      for (let i = 0; i < 3; i++) {
+        let next;
+        try { next = decodeURIComponent(commonPath); } catch { return sendJson(res, 400, { error: 'bad_request', message: 'Ruta inválida.' }); }
+        if (next === commonPath) break;
+        commonPath = next;
+      }
+      if (!commonPath.startsWith('/common/destiny2_content/') || /(^|\/)\.\.?(\/|$)/.test(commonPath) || commonPath.includes('\\') || commonPath.includes('\0')) {
+        return sendJson(res, 400, { error: 'bad_request', message: 'Ruta inválida.' });
+      }
       try {
         const r = await fetchWithLimit(BUNGIE + pathname, {});
         res.writeHead(r.status, {
@@ -1840,12 +1896,30 @@ async function handler(req, res) {
       res.writeHead(308, { Location: `/app${url.search}` });
       return res.end();
     }
-    const decoded = decodeURIComponent(pathname);
+    let decoded;
+    try {
+      decoded = decodeURIComponent(pathname);
+    } catch {
+      res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+      return res.end('Bad request');
+    }
     if (decoded.startsWith('/.cert') || decoded.startsWith('/.cache') || decoded.includes('/.')) {
       res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end('Forbidden');
     }
     const relativePath = decoded === '/' ? '/index.html' : (decoded === '/app' ? '/app.html' : decoded);
+    // Allowlist de estáticos públicos: nunca exponer server.mjs, api/, configs,
+    // esquema SQL, Dockerfile ni archivos de test desde el handler.
+    const isPublicStatic = relativePath === '/index.html'
+      || relativePath === '/app.html'
+      || relativePath === '/styles.css'
+      || relativePath === '/favicon.ico'
+      || relativePath === '/robots.txt'
+      || /^\/(?:assets|js)\/[A-Za-z0-9._/-]+$/.test(relativePath);
+    if (!isPublicStatic) {
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+      return res.end('Not found');
+    }
     const filePath = path.join(__dirname, relativePath);
     if (!filePath.startsWith(__dirname + path.sep) && filePath !== __dirname) {
       res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });

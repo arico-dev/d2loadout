@@ -8,3 +8,6 @@
 *.bak2
 node_modules
 .vercel
+Dockerfile
+supabase
+make-cert.ps1
