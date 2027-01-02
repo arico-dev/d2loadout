@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1902,10 +1903,24 @@ async function handler(req, res) {
       '/privacidad/': `/privacidad${url.search}`,
       '/privacidad.html': `/privacidad${url.search}`,
       '/terminos/': `/terminos${url.search}`,
-      '/terminos.html': `/terminos${url.search}`
+      '/terminos.html': `/terminos${url.search}`,
+      '/en/faq/': `/en/faq${url.search}`,
+      '/en/faq.html': `/en/faq${url.search}`,
+      '/en/privacy/': `/en/privacy${url.search}`,
+      '/en/privacy.html': `/en/privacy${url.search}`,
+      '/en/terms/': `/en/terms${url.search}`,
+      '/en/terms.html': `/en/terms${url.search}`
     };
-    if ((req.method === 'GET' || req.method === 'HEAD') && staticRedirects[pathname]) {
-      res.writeHead(308, { Location: staticRedirects[pathname] });
+    const seoRedirectMatch = pathname.match(/^\/destiny-2(?:\/(builds))?\/([a-z0-9-]+)(?:\/|\.html)$/);
+    let seoRedirect = null;
+    if (pathname === '/destiny-2/' || pathname === '/destiny-2.html') {
+      seoRedirect = `/destiny-2${url.search}`;
+    } else if (seoRedirectMatch) {
+      seoRedirect = `/destiny-2${seoRedirectMatch[1] ? '/builds' : ''}/${seoRedirectMatch[2]}${url.search}`;
+    }
+    const redirectTarget = staticRedirects[pathname] || seoRedirect;
+    if ((req.method === 'GET' || req.method === 'HEAD') && redirectTarget) {
+      res.writeHead(308, { Location: redirectTarget });
       return res.end();
     }
     let decoded;
@@ -1924,9 +1939,32 @@ async function handler(req, res) {
       '/app': '/app.html',
       '/faq': '/faq.html',
       '/privacidad': '/privacidad.html',
-      '/terminos': '/terminos.html'
+      '/terminos': '/terminos.html',
+      '/en/faq': '/en/faq.html',
+      '/en/privacy': '/en/privacy.html',
+      '/en/terms': '/en/terms.html'
     };
     const relativePath = cleanRoutes[decoded] || decoded;
+    // Guías SEO generadas en dist/ (se regeneran al arrancar el servidor local
+    // y en el build de Vercel). Las rutas limpias se resuelven a su .html.
+    let seoFile = null;
+    if (decoded === '/destiny-2') {
+      seoFile = '/destiny-2.html';
+    } else {
+      const seoMatch = decoded.match(/^\/destiny-2(?:\/(builds))?\/([a-z0-9-]+)$/);
+      if (seoMatch) seoFile = `/destiny-2${seoMatch[1] ? '/builds' : ''}/${seoMatch[2]}.html`;
+    }
+    if (seoFile) {
+      const distDir = path.join(__dirname, 'dist');
+      const seoPath = path.join(distDir, seoFile);
+      if (!seoPath.startsWith(distDir + path.sep) || !fs.existsSync(seoPath) || fs.statSync(seoPath).isDirectory()) {
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+        return res.end('Not found');
+      }
+      res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-store' });
+      fs.createReadStream(seoPath).pipe(res);
+      return;
+    }
     // Allowlist de estáticos públicos: nunca exponer server.mjs, api/, configs,
     // esquema SQL, Dockerfile ni archivos de test desde el handler.
     const isPublicStatic = relativePath === '/index.html'
@@ -1934,6 +1972,9 @@ async function handler(req, res) {
       || relativePath === '/faq.html'
       || relativePath === '/privacidad.html'
       || relativePath === '/terminos.html'
+      || relativePath === '/en/faq.html'
+      || relativePath === '/en/privacy.html'
+      || relativePath === '/en/terms.html'
       || relativePath === '/styles.css'
       || relativePath === '/favicon.ico'
       || relativePath === '/robots.txt'
@@ -1943,8 +1984,11 @@ async function handler(req, res) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end('Not found');
     }
-    const filePath = path.join(__dirname, relativePath);
-    if (!filePath.startsWith(__dirname + path.sep) && filePath !== __dirname) {
+    const distDir = path.join(__dirname, 'dist');
+    const useDist = relativePath === '/sitemap.xml' && fs.existsSync(path.join(distDir, 'sitemap.xml'));
+    const staticRoot = useDist ? distDir : __dirname;
+    const filePath = path.join(staticRoot, relativePath);
+    if (!filePath.startsWith(staticRoot + path.sep) && filePath !== staticRoot) {
       res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
       return res.end('Forbidden');
     }
@@ -2000,7 +2044,13 @@ if (!server) {
   server = http.createServer(handler);
 }
 
-if (isMainModule) server.listen(PORT, HOST, () => {
+if (isMainModule) {
+  try {
+    execFileSync(process.execPath, [path.join(__dirname, 'scripts/build-static.mjs')], { cwd: __dirname, stdio: 'ignore' });
+  } catch (e) {
+    console.warn('No se pudieron generar las páginas estáticas de SEO:', e.message);
+  }
+  server.listen(PORT, HOST, () => {
   console.log(`D2 Loadout: ${scheme}://${HOST}:${PORT}/`);
   if (scheme === 'https') {
     console.log('HTTPS activo con certificado autofirmado local (acepta el aviso del navegador la primera vez).');
@@ -2026,4 +2076,5 @@ if (isMainModule) server.listen(PORT, HOST, () => {
   };
   process.once('SIGTERM', shutdown);
   process.once('SIGINT', shutdown);
-});
+  });
+}

@@ -142,10 +142,18 @@
     if (steps) steps.setAttribute('aria-label', t('landingHow'));
     setText('#footerNote', t('footerNote'));
     setText('#footerDim', t('footerDim'));
+    setText('#footerGuides', t('footerGuides'));
     setText('#footerFaq', t('footerFaq'));
     setText('#footerPrivacy', t('footerPrivacy'));
     setText('#footerTerms', t('footerTerms'));
     setText('#footerIssues', t('footerIssues'));
+    const docHrefs = LANG === 'en'
+      ? { footerFaq: '/en/faq', footerPrivacy: '/en/privacy', footerTerms: '/en/terms' }
+      : { footerFaq: '/faq', footerPrivacy: '/privacidad', footerTerms: '/terminos' };
+    for (const [id, href] of Object.entries(docHrefs)) {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute('href', href);
+    }
     const footerLinks = document.getElementById('footerLinks');
     if (footerLinks) footerLinks.setAttribute('aria-label', t('footerLinksLabel'));
     for (const link of document.querySelectorAll('[data-app-link]')) {

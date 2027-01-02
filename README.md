@@ -25,10 +25,10 @@ D2 Loadout se ejecuta en Vercel y guarda builds, lista de cuentas autorizadas, l
 
 - `index.html` – landing pública (`/`); redirige a `/app` si la sesión de Bungie está activa
 - `app.html` – UI principal (`/app`)
-- `faq.html` – preguntas frecuentes (`/faq`)
-- `privacidad.html` – política de privacidad (`/privacidad`)
-- `terminos.html` – términos de uso (`/terminos`)
-- `sitemap.xml` – sitemap público para buscadores
+- `faq.html` – preguntas frecuentes en español (`/faq`)
+- `privacidad.html` – política de privacidad en español (`/privacidad`)
+- `terminos.html` – términos de uso en español (`/terminos`)
+- `en/faq.html`, `en/privacy.html`, `en/terms.html` – versión en inglés de las páginas anteriores (`/en/faq`, `/en/privacy`, `/en/terms`)
 - `robots.txt` – reglas de rastreo y referencia al sitemap
 - `styles.css` – estilos
 - `js/i18n.js` – textos y utilidades de idioma compartidas por landing y app
@@ -38,6 +38,7 @@ D2 Loadout se ejecuta en Vercel y guarda builds, lista de cuentas autorizadas, l
 - `server.mjs` – servidor, proxy de solo lectura a Bungie, sesiones por visitante y API de builds publicadas
 - `api/app.js` – entrada de la función serverless para Vercel
 - `scripts/build-static.mjs` – genera el output estático público que publica Vercel
+- `scripts/seo-pages.mjs` – genera las guías estáticas de actividades y builds (`/destiny-2/...`) y el `sitemap.xml` a partir de `js/data.js`; el sitemap se sirve generado en `dist/sitemap.xml`
 - `vercel.json` – rewrites y cabeceras de seguridad para el despliegue
 - `supabase/schema.sql` – esquema de las tablas del servidor (builds, cuentas autorizadas, likes y sesiones)
 - `make-cert.ps1` – genera el certificado autofirmado local para HTTPS en desarrollo
