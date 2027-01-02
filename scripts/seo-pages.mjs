@@ -30,19 +30,22 @@ export const BUILD_SLUGS = {
   hunter_void_gyrfalcon: 'cazador-vacio-gyrfalcon',
   titan_solar_loreley: 'titan-solar-loreley',
   warlock_stasis_osmiomancy: 'hechicero-estasis-osmiomancy',
+  titan_void_heart: 'titan-vacio-corazon-luz-arbalesta',
+  titan_arc_heart: 'titan-arco-corazon-luz-thunderlord',
+  hunter_solar_stareater: 'cazador-solar-devoraestrellas',
   pvp_generic_crucible: 'pvp-build-duelo-fiable'
 };
 
 // Selección editorial de builds por actividad. Las builds se pueden repetir
 // entre actividades porque su contenido es el mismo y se enlaza desde cada una.
 const ACTIVITY_BUILDS = {
-  gm_nightfall: ['titan_strand_banner', 'warlock_solar_cenotaph', 'warlock_stasis_osmiomancy', 'hunter_void_omni'],
-  raid: ['warlock_stasis_osmiomancy', 'warlock_solar_cenotaph', 'titan_strand_banner', 'hunter_arc_thunder'],
-  dungeon: ['titan_strand_banner', 'warlock_solar_cenotaph', 'hunter_void_omni', 'titan_solar_loreley'],
-  legend_campaign: ['warlock_solar_sunbracers', 'titan_solar_loreley', 'hunter_void_omni'],
-  vanguard_ops: ['warlock_solar_sunbracers', 'hunter_arc_thunder', 'titan_strand_banner'],
+  gm_nightfall: ['titan_strand_banner', 'warlock_solar_cenotaph', 'warlock_stasis_osmiomancy', 'hunter_void_omni', 'titan_void_heart'],
+  raid: ['warlock_stasis_osmiomancy', 'warlock_solar_cenotaph', 'titan_strand_banner', 'hunter_arc_thunder', 'titan_arc_heart'],
+  dungeon: ['titan_strand_banner', 'warlock_solar_cenotaph', 'hunter_void_omni', 'titan_solar_loreley', 'hunter_solar_stareater'],
+  legend_campaign: ['warlock_solar_sunbracers', 'titan_solar_loreley', 'hunter_void_omni', 'hunter_solar_stareater'],
+  vanguard_ops: ['warlock_solar_sunbracers', 'hunter_arc_thunder', 'titan_strand_banner', 'hunter_solar_stareater'],
   crucible: ['pvp_generic_crucible'],
-  gambit: ['hunter_arc_thunder', 'warlock_solar_sunbracers', 'titan_solar_loreley', 'titan_strand_banner']
+  gambit: ['hunter_arc_thunder', 'warlock_solar_sunbracers', 'titan_solar_loreley', 'titan_strand_banner', 'titan_arc_heart']
 };
 
 const ACTIVITY_META = {

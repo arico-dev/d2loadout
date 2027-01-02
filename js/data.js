@@ -335,6 +335,79 @@ const BUILDS = [
     ]
   },
   {
+    id: "titan_void_heart",
+    name: "Titán Vacío · Corazón de la Luz y Arbalesta",
+    author: "Mara (comunidad)",
+    class: "Titán",
+    subclass: "Vacío",
+    focus: ["survivability", "support"],
+    tags: ["pve", "endgame", "survivability", "support", "team", "void"],
+    counters: ["anti_barrier"],
+    required: ["exo_heart_inmost", "wp_arbalest"],
+    recommended: ["wp_graviton"],
+    loadout: [
+      { slot: "Subclase", item: "Vacío (Sentinel) · Bastión de Alba y detonaciones volátiles" },
+      { slot: "Exótico", item: "Corazón de la Luz más Íntima", id: "exo_heart_inmost" },
+      { slot: "Arma", item: "Arbalesta (anti-barrera y escudos)", id: "wp_arbalest" },
+      { slot: "Energética", item: "Lanza Gravitatoria para ad-clear de vacío", id: "wp_graviton" },
+      { slot: "Mods", item: "Resistencias, recuperación de habilidades y orbes de Poder" }
+    ],
+    why: [
+      "Mucha supervivencia y habilidades casi siempre disponibles.",
+      "Arbalesta cubre campeones barrera y escudos elementales.",
+      "El daño volátil de vacío limpia grupos con facilidad."
+    ]
+  },
+  {
+    id: "titan_arc_heart",
+    name: "Titán Arco · Corazón de la Luz y Thunderlord",
+    author: "Kade (comunidad)",
+    class: "Titán",
+    subclass: "Arco",
+    focus: ["dps", "adclear"],
+    tags: ["pve", "endgame", "dps", "adclear", "arc", "champions"],
+    counters: ["anti_overload"],
+    required: ["exo_heart_inmost", "wp_thunderlord"],
+    recommended: ["wp_wishender"],
+    loadout: [
+      { slot: "Subclase", item: "Arco (Striker) · Golpe de Trueno y carga de habilidades" },
+      { slot: "Exótico", item: "Corazón de la Luz más Íntima", id: "exo_heart_inmost" },
+      { slot: "Pesada", item: "Señor del Trueno (anti-sobrecarga y DPS)", id: "wp_thunderlord" },
+      { slot: "Arma", item: "Terminadeseos para barreras y daño sostenido", id: "wp_wishender" },
+      { slot: "Mods", item: "Siphon de arco, resistencias y amplificación" }
+    ],
+    why: [
+      "Daño pesado sólido con Thunderlord y buena limpieza con arco.",
+      "El Corazón de la Luz mantiene las habilidades disponibles.",
+      "Cubre campeones de sobrecarga y suma opción anti-barrera."
+    ]
+  },
+  {
+    id: "hunter_solar_stareater",
+    name: "Cazador Solar · Escamas de Devoraestrellas",
+    author: "Sol (comunidad)",
+    class: "Cazador",
+    subclass: "Solar",
+    focus: ["dps", "adclear"],
+    tags: ["pve", "endgame", "dps", "adclear", "solar", "solo_friendly"],
+    counters: ["anti_barrier"],
+    required: ["exo_star_eater", "wp_sunshot"],
+    recommended: [],
+    loadout: [
+      { slot: "Subclase", item: "Solar (Gunslinger) · Cuchillo de ignición y súper de daño" },
+      { slot: "Exótico", item: "Escamas de Devoraestrellas", id: "exo_star_eater" },
+      { slot: "Arma", item: "Disparo Solar para ad-clear y escudos solares", id: "wp_sunshot" },
+      { slot: "Energética", item: "Fusión solar o arma con anti-barrera" },
+      { slot: "Pesada", item: "Lanzacohetes o lineal para jefes" },
+      { slot: "Mods", item: "Orbes de Poder, recarga y Font of Might solar" }
+    ],
+    why: [
+      "Daño de súper muy alto con el súper solar correcto.",
+      "Disparo Solar limpia oleadas y rompe escudos solares.",
+      "Funciona bien en solitario y en equipo."
+    ]
+  },
+  {
     id: "pvp_generic_crucible",
     name: "PvP · Build de duelo fiable",
     author: "CrucibleLab",
