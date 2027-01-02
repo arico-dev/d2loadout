@@ -157,6 +157,8 @@
   let MANIFEST_MODS = [];
   // Builds publicadas desde el panel de admin (se cargan de /api/builds).
   let ADMIN_BUILDS = [];
+  // Builds del catálogo base ocultas por admin (se cargan de /api/builds).
+  const HIDDEN_CATALOG_BUILDS = new Set();
   // Likes compartidos del servidor: conteos por build y votos ya sincronizados
   // de este visitante (los likes locales sin sincronizar suman +1 al mostrar).
   let SERVER_LIKE_COUNTS = {};
@@ -192,8 +194,12 @@
   }
 
   function byId(list, id) { return list.find(x => x.id === id); }
-  // Catálogo base + builds publicadas por admin.
-  function allBuilds() { return ADMIN_BUILDS.length ? ADMIN_BUILDS.concat(BUILDS) : BUILDS; }
+  function catalogBuilds() { return BUILDS.filter(b => !HIDDEN_CATALOG_BUILDS.has(b.id)); }
+  // Catálogo base visible + builds publicadas por admin.
+  function allBuilds() {
+    const catalog = catalogBuilds();
+    return ADMIN_BUILDS.length ? ADMIN_BUILDS.concat(catalog) : catalog;
+  }
   function getActivity() { return byId(ACTIVITIES, state.activityId) || ACTIVITIES[0]; }
   function getLikes(buildId) {
     const base = Object.prototype.hasOwnProperty.call(SERVER_LIKE_COUNTS, buildId) ? SERVER_LIKE_COUNTS[buildId] : 0;
@@ -2157,6 +2163,12 @@
       ADMIN_BUILDS = data.builds
         .filter(b => b && typeof b === 'object' && typeof b.id === 'string' && typeof b.name === 'string')
         .map(normalizeAdminBuildClient);
+      HIDDEN_CATALOG_BUILDS.clear();
+      if (Array.isArray(data.hiddenIds)) {
+        for (const id of data.hiddenIds) {
+          if (typeof id === 'string' && /^[a-z0-9_-]{2,48}$/i.test(id)) HIDDEN_CATALOG_BUILDS.add(id);
+        }
+      }
       if (data.likeCounts && typeof data.likeCounts === 'object' && !Array.isArray(data.likeCounts)) {
         SERVER_LIKE_COUNTS = {};
         for (const [id, n] of Object.entries(data.likeCounts)) {
@@ -2521,11 +2533,7 @@
 
   function renderAdminList() {
     if (!abList) return;
-    if (!ADMIN_BUILDS.length) {
-      abList.innerHTML = `<p class="admin-empty">${escapeHtml(t('adminListEmpty'))}</p>`;
-      return;
-    }
-    abList.innerHTML = ADMIN_BUILDS.map(b => `
+    const adminItems = ADMIN_BUILDS.map(b => `
       <div class="admin-list-item" data-admin-build="${escapeAttr(b.id)}">
         <div class="admin-list-main">
           <strong class="admin-list-name">${escapeHtml(b.name)}</strong>
@@ -2536,7 +2544,36 @@
           <button type="button" class="text-btn" data-admin-edit="${escapeAttr(b.id)}">${escapeHtml(t('adminEdit'))}</button>
           <button type="button" class="text-btn admin-danger" data-admin-delete="${escapeAttr(b.id)}">${escapeHtml(t('adminDelete'))}</button>
         </div>
-      </div>`).join('');
+      </div>`);
+    const catalogItems = catalogBuilds().map(b => `
+      <div class="admin-list-item" data-admin-build="${escapeAttr(b.id)}">
+        <div class="admin-list-main">
+          <strong class="admin-list-name">${escapeHtml(b.name)}</strong>
+          <span class="admin-list-meta"><span class="admin-source-pill">${escapeHtml(t('adminSourceCatalog'))}</span> · ${escapeHtml(labelClass(b.class))} · ${escapeHtml(labelSubclass(b.subclass))} · ${escapeHtml(b.author || 'Admin')}</span>
+        </div>
+        <div class="admin-list-actions">
+          <button type="button" class="text-btn" data-admin-duplicate="${escapeAttr(b.id)}">${escapeHtml(t('adminDuplicate'))}</button>
+          <button type="button" class="text-btn admin-danger" data-admin-delete-catalog="${escapeAttr(b.id)}">${escapeHtml(t('adminDelete'))}</button>
+        </div>
+      </div>`);
+    const hiddenCatalog = BUILDS.filter(b => HIDDEN_CATALOG_BUILDS.has(b.id));
+    if (!adminItems.length && !catalogItems.length && !hiddenCatalog.length) {
+      abList.innerHTML = `<p class="admin-empty">${escapeHtml(t('adminListEmpty'))}</p>`;
+      return;
+    }
+    const hiddenHtml = hiddenCatalog.length ? `
+      <p class="admin-list-sep">${escapeHtml(t('adminHiddenTitle'))}</p>
+      ${hiddenCatalog.map(b => `
+      <div class="admin-list-item" data-admin-build="${escapeAttr(b.id)}">
+        <div class="admin-list-main">
+          <strong class="admin-list-name">${escapeHtml(b.name)}</strong>
+          <span class="admin-list-meta">${escapeHtml(labelClass(b.class))} · ${escapeHtml(labelSubclass(b.subclass))}</span>
+        </div>
+        <div class="admin-list-actions">
+          <button type="button" class="text-btn" data-admin-restore="${escapeAttr(b.id)}">${escapeHtml(t('adminRestore'))}</button>
+        </div>
+      </div>`).join('')}` : '';
+    abList.innerHTML = adminItems.concat(catalogItems).join('') + hiddenHtml;
   }
 
   function populateAdminForm(b, { editing, nameOverride } = {}) {
@@ -2575,7 +2612,7 @@
   }
 
   function duplicateAdminBuild(id) {
-    const b = byId(ADMIN_BUILDS, id);
+    const b = byId(allBuilds(), id);
     if (!b) return;
     const suffix = LANG === 'en' ? ' (copy)' : ' (copia)';
     const name = `${b.name || ''}${suffix}`.trim().slice(0, 80);
@@ -2687,6 +2724,59 @@
     setAdminBackgroundInert(false);
     setAdminStatus(adminLoginStatus, '', false);
     if (adminOpenBtn && !adminOpenBtn.hidden) adminOpenBtn.focus();
+  }
+
+  async function hideCatalogBuild(id) {
+    const b = byId(BUILDS, id);
+    if (!b) return;
+    let confirmed = true;
+    try { confirmed = window.confirm(t('adminDeleteCatalogConfirm', b.name)); } catch { confirmed = false; }
+    if (!confirmed) return;
+    try {
+      const res = await fetch('/api/admin/hidden-builds', {
+        method: 'POST',
+        headers: { accept: 'application/json', 'content-type': 'application/json' },
+        body: JSON.stringify({ buildId: id })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) { handleAdminAuthLoss('reauth', t('adminErrAuth')); return; }
+      if (res.status === 403 && data.error !== 'origin') { handleAdminAuthLoss('forbidden', t('adminGateForbidden')); return; }
+      if (!res.ok) {
+        setAdminStatus(abStatus, t('adminErrDelete', data.message || `HTTP ${res.status}`), true);
+        return;
+      }
+      HIDDEN_CATALOG_BUILDS.add(id);
+      state.liked.delete(id);
+      if (state.sharedBuildId === id) clearSharedMode();
+      renderAdminList();
+      recommend();
+      setAdminStatus(abStatus, t('adminDeleted'), false);
+    } catch (err) {
+      setAdminStatus(abStatus, t('adminErrDelete', err?.message || String(err)), true);
+    }
+  }
+
+  async function restoreCatalogBuild(id) {
+    if (!byId(BUILDS, id)) return;
+    try {
+      const res = await fetch(`/api/admin/hidden-builds/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { accept: 'application/json' }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) { handleAdminAuthLoss('reauth', t('adminErrAuth')); return; }
+      if (res.status === 403 && data.error !== 'origin') { handleAdminAuthLoss('forbidden', t('adminGateForbidden')); return; }
+      if (!res.ok) {
+        setAdminStatus(abStatus, t('adminErrDelete', data.message || `HTTP ${res.status}`), true);
+        return;
+      }
+      HIDDEN_CATALOG_BUILDS.delete(id);
+      renderAdminList();
+      recommend();
+      setAdminStatus(abStatus, t('adminRestored'), false);
+    } catch (err) {
+      setAdminStatus(abStatus, t('adminErrDelete', err?.message || String(err)), true);
+    }
   }
 
   async function deleteAdminBuild(id) {
@@ -2817,7 +2907,11 @@
     const dupBtn = e.target.closest('[data-admin-duplicate]');
     if (dupBtn) { duplicateAdminBuild(dupBtn.dataset.adminDuplicate); return; }
     const delBtn = e.target.closest('[data-admin-delete]');
-    if (delBtn) deleteAdminBuild(delBtn.dataset.adminDelete);
+    if (delBtn) { deleteAdminBuild(delBtn.dataset.adminDelete); return; }
+    const delCatalogBtn = e.target.closest('[data-admin-delete-catalog]');
+    if (delCatalogBtn) { hideCatalogBuild(delCatalogBtn.dataset.adminDeleteCatalog); return; }
+    const restoreBtn = e.target.closest('[data-admin-restore]');
+    if (restoreBtn) restoreCatalogBuild(restoreBtn.dataset.adminRestore);
   });
 
   // ---- Init ----

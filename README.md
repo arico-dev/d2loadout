@@ -15,7 +15,7 @@ Diseñada para ser segura: **no lee memoria del juego, no se inyecta, no automat
 - Favoritos con conteo compartido entre usuarios: el ranking de Populares se basa en los votos reales guardados en el servidor.
 - Conexión opcional con tu cuenta de Bungie (solo lectura) para importar tu inventario real de armas y armaduras, con filtros Todo / Armas / Exóticos / Armadura y selección rápida de resultados.
 - Enlaces compartidos de builds (`/app?build=...&activity=...&variant=...`): botón para copiar el enlace público y para copiar el loadout listo para DIM; los enlaces viejos en `/` redirigen solos.
-- Panel de admin para publicar, editar, duplicar y borrar builds propias, oculto para usuarios normales: solo se muestra a cuentas autorizadas en el servidor (el servidor responde 401/403 en cualquier otro caso).
+- Panel de admin para publicar, editar, duplicar y borrar builds publicadas (propias y del catálogo base, con opción de restaurar las ocultas), oculto para usuarios normales: solo se muestra a cuentas autorizadas en el servidor (el servidor responde 401/403 en cualquier otro caso).
 
 ## Arquitectura
 

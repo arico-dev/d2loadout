@@ -2759,6 +2759,20 @@ body.admin-modal-open { overflow: hidden; }
   overflow-wrap: anywhere;
 }
 .admin-list-meta { font-size: 12px; color: var(--text-muted); }
+.admin-source-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--text-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.admin-list-sep {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
 .admin-list-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 12px; flex: 0 1 auto; }
 .admin-danger { color: var(--bad); }
 .admin-danger:hover { color: #f0b3b3; }

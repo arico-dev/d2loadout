@@ -40,6 +40,7 @@ const CACHE_DIR = (() => {
 })();
 const SESSIONS_FILE = path.join(CACHE_DIR, 'sessions.json');
 const BUILDS_FILE = path.join(CACHE_DIR, 'builds.json');
+const HIDDEN_BUILDS_FILE = path.join(CACHE_DIR, 'hidden-builds.json');
 const ADMINS_FILE = path.join(CACHE_DIR, 'admins.json');
 
 // Config de servidor para hosting (opcional). Si BUNGIE_CLIENT_ID y BUNGIE_API_KEY
@@ -310,8 +311,57 @@ function readLocalAdminBuilds() {
 
 let adminBuildsCache = readLocalAdminBuilds();
 
+// Builds del catálogo base ocultas por admin: se guardan como filas marcadores
+// dentro de admin_builds (kind: catalog_hidden) para no requerir otra tabla.
+const HIDDEN_ROW_PREFIX = 'catalog_hidden__';
+const HIDDEN_BUILD_ID_RE = /^[a-z0-9_-]{2,48}$/i;
+
+function readLocalHiddenCatalogIds() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(HIDDEN_BUILDS_FILE, 'utf8'));
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(id => typeof id === 'string' && HIDDEN_BUILD_ID_RE.test(id));
+  } catch {
+    return [];
+  }
+}
+
+let hiddenCatalogIdsCache = new Set(readLocalHiddenCatalogIds());
+
 function loadAdminBuilds() {
   return adminBuildsCache;
+}
+
+function loadHiddenCatalogIds() {
+  return [...hiddenCatalogIdsCache];
+}
+
+function persistHiddenCatalogIds() {
+  try {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    const tmp = HIDDEN_BUILDS_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(loadHiddenCatalogIds(), null, 2), 'utf8');
+    fs.renameSync(tmp, HIDDEN_BUILDS_FILE);
+  } catch (e) {
+    console.warn('[storage] No se pudo escribir el espejo local de builds ocultas:', e.message);
+  }
+}
+
+function parseAdminBuildRows(rows) {
+  const builds = [];
+  const hidden = new Set();
+  for (const row of (Array.isArray(rows) ? rows : [])) {
+    const data = row?.data;
+    if (!data || typeof data !== 'object') continue;
+    if (data.kind === 'catalog_hidden') {
+      if (typeof data.buildId === 'string' && HIDDEN_BUILD_ID_RE.test(data.buildId)) hidden.add(data.buildId);
+      continue;
+    }
+    if (typeof data.id === 'string' && typeof data.name === 'string') {
+      builds.push({ ...data, source: 'admin' });
+    }
+  }
+  return { builds, hidden };
 }
 
 function persistAdminBuilds(list) {
@@ -400,6 +450,23 @@ async function sbDeleteBuild(id) {
   buildsCacheAt = Date.now();
 }
 
+async function sbHideCatalogBuild(buildId) {
+  await sbRequest('admin_builds?on_conflict=id', {
+    method: 'POST',
+    body: [{ id: `${HIDDEN_ROW_PREFIX}${buildId}`, data: { kind: 'catalog_hidden', buildId }, updated_at: new Date().toISOString() }],
+    prefer: 'resolution=merge-duplicates,return=minimal'
+  });
+  buildsCacheAt = Date.now();
+}
+
+async function sbRestoreCatalogBuild(buildId) {
+  await sbRequest(`admin_builds?id=eq.${encodeURIComponent(HIDDEN_ROW_PREFIX + buildId)}`, {
+    method: 'DELETE',
+    prefer: 'return=minimal'
+  });
+  buildsCacheAt = Date.now();
+}
+
 async function sbInsertAdmin(membershipId) {
   await sbRequest('admin_allowlist?on_conflict=membership_id', {
     method: 'POST',
@@ -450,11 +517,10 @@ async function refreshAdminIdsFromDb() {
 
 async function refreshBuildsFromDb() {
   const rows = await sbRequest('admin_builds?select=data&order=created_at.asc');
-  const builds = (Array.isArray(rows) ? rows : [])
-    .map(r => r?.data)
-    .filter(b => b && typeof b === 'object' && typeof b.id === 'string' && typeof b.name === 'string')
-    .map(b => ({ ...b, source: 'admin' }));
+  const { builds, hidden } = parseAdminBuildRows(rows);
   adminBuildsCache = builds;
+  hiddenCatalogIdsCache = hidden;
+  persistHiddenCatalogIds();
   return adminBuildsCache;
 }
 
@@ -587,14 +653,17 @@ async function initSupabaseStorage() {
     );
     const localAdmins = new Set(adminIdsCache);
     for (const id of remoteAdmins) adminIdsCache.add(id);
-    const remoteBuilds = (Array.isArray(buildRows) ? buildRows : [])
-      .map(r => r?.data)
-      .filter(b => b && typeof b === 'object' && typeof b.id === 'string' && typeof b.name === 'string')
-      .map(b => ({ ...b, source: 'admin' }));
+    const { builds: remoteBuilds, hidden: remoteHidden } = parseAdminBuildRows(buildRows);
     if (remoteBuilds.length) {
       adminBuildsCache = remoteBuilds;
     } else if (adminBuildsCache.length) {
       for (const b of adminBuildsCache) await sbUpsertBuild(b);
+    }
+    if (remoteHidden.size) {
+      hiddenCatalogIdsCache = remoteHidden;
+      persistHiddenCatalogIds();
+    } else if (hiddenCatalogIdsCache.size) {
+      for (const id of hiddenCatalogIdsCache) await sbHideCatalogBuild(id);
     }
     for (const id of localAdmins) {
       if (!remoteAdmins.has(id)) await sbInsertAdmin(id);
@@ -1495,6 +1564,7 @@ async function handler(req, res) {
       return sendJson(res, 200, {
         ok: true,
         builds: loadAdminBuilds(),
+        hiddenIds: loadHiddenCatalogIds(),
         likeCounts: likesActive ? Object.fromEntries(likeCountsCache) : {},
         likedIds: voterHash ? [...(likedByVoterCache.get(voterHash) || [])] : []
       });
@@ -1591,6 +1661,53 @@ async function handler(req, res) {
         return sendJson(res, 502, { error: 'catalog', message: 'No se pudo cargar el catálogo de ítems.' });
       }
     }
+    if (pathname === '/api/admin/hidden-builds' || pathname.startsWith('/api/admin/hidden-builds/')) {
+      if (!checkRateLimit(req.method === 'GET' ? 'admin-read' : 'admin-mutation', req, res)) return;
+      const auth = await getAdminAuth(req);
+      if (!auth.ok) return sendJson(res, auth.status, { error: auth.error, message: auth.message });
+      if (req.method !== 'GET' && !isSameOriginRequest(req)) {
+        return sendJson(res, 403, { error: 'origin', message: 'Origen no permitido.' });
+      }
+      if (supabaseActive) {
+        try { await refreshBuildsFromDbIfStale(); }
+        catch (e) { console.warn('[storage] Builds ocultas desde Supabase:', e.message); }
+      }
+      if (pathname === '/api/admin/hidden-builds' && req.method === 'GET') {
+        return sendJson(res, 200, { ok: true, hiddenIds: loadHiddenCatalogIds() });
+      }
+      if (pathname === '/api/admin/hidden-builds' && req.method === 'POST') {
+        let body;
+        try { body = await readJsonBody(req); } catch (e) { return sendBodyError(res, e); }
+        const buildId = String(body?.buildId || '').trim();
+        if (!HIDDEN_BUILD_ID_RE.test(buildId)) {
+          return sendJson(res, 400, { error: 'validation', message: 'Build inválida.' });
+        }
+        if (supabaseActive) {
+          try { await sbHideCatalogBuild(buildId); }
+          catch (e) { console.error('[storage] Ocultar build en Supabase:', e.message); return sendJson(res, 500, { error: 'storage', message: 'No se pudo ocultar la build en Supabase.' }); }
+        }
+        hiddenCatalogIdsCache.add(buildId);
+        persistHiddenCatalogIds();
+        return sendJson(res, 200, { ok: true, hiddenIds: loadHiddenCatalogIds() });
+      }
+      const hiddenPrefix = '/api/admin/hidden-builds/';
+      if (pathname.startsWith(hiddenPrefix) && req.method === 'DELETE') {
+        let buildId = '';
+        try { buildId = decodeURIComponent(pathname.slice(hiddenPrefix.length)); } catch { /* invalid id */ }
+        if (!HIDDEN_BUILD_ID_RE.test(buildId)) {
+          return sendJson(res, 400, { error: 'validation', message: 'Build inválida.' });
+        }
+        if (supabaseActive) {
+          try { await sbRestoreCatalogBuild(buildId); }
+          catch (e) { console.error('[storage] Restaurar build en Supabase:', e.message); return sendJson(res, 500, { error: 'storage', message: 'No se pudo restaurar la build en Supabase.' }); }
+        }
+        hiddenCatalogIdsCache.delete(buildId);
+        persistHiddenCatalogIds();
+        return sendJson(res, 200, { ok: true, hiddenIds: loadHiddenCatalogIds() });
+      }
+      return sendJson(res, 405, { error: 'method', message: 'Método no permitido.' });
+    }
+
     if (pathname === '/api/admin/builds' || pathname.startsWith('/api/admin/builds/')) {
       if (!checkRateLimit(req.method === 'GET' ? 'admin-read' : 'admin-mutation', req, res)) return;
       const auth = await getAdminAuth(req);

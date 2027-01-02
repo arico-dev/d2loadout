@@ -203,9 +203,14 @@
       adminSaved: 'Build publicada.',
       adminUpdated: 'Cambios guardados.',
       adminDeleted: 'Build eliminada.',
+      adminRestored: 'Build restaurada en el catálogo.',
       adminDeleteConfirm: (name) => `¿Eliminar la build “${name}”?`,
-      adminListTitle: 'Builds publicadas por admin',
-      adminListEmpty: 'Todavía no has publicado builds.',
+      adminDeleteCatalogConfirm: (name) => `¿Quitar la build “${name}” de la app? Dejará de mostrarse en recomendaciones y listados.`,
+      adminListTitle: 'Builds publicadas',
+      adminListEmpty: 'No hay builds publicadas.',
+      adminSourceCatalog: 'Catálogo',
+      adminHiddenTitle: 'Ocultas del catálogo',
+      adminRestore: 'Restaurar',
       adminEdit: 'Editar',
       adminDuplicate: 'Duplicar',
       adminDuplicateReady: 'Copia lista para editar. Revisa el nombre y publica.',
@@ -418,9 +423,14 @@
       adminSaved: 'Build posted.',
       adminUpdated: 'Changes saved.',
       adminDeleted: 'Build deleted.',
+      adminRestored: 'Build restored to the catalog.',
       adminDeleteConfirm: (name) => `Delete build “${name}”?`,
-      adminListTitle: 'Builds posted by admin',
-      adminListEmpty: 'You have not posted any builds yet.',
+      adminDeleteCatalogConfirm: (name) => `Remove build “${name}” from the app? It will no longer appear in recommendations or lists.`,
+      adminListTitle: 'Published builds',
+      adminListEmpty: 'No published builds.',
+      adminSourceCatalog: 'Catalog',
+      adminHiddenTitle: 'Hidden from catalog',
+      adminRestore: 'Restore',
       adminEdit: 'Edit',
       adminDuplicate: 'Duplicate',
       adminDuplicateReady: 'Copy ready to edit. Review the name and publish.',
@@ -485,7 +495,8 @@
     adminAddRow: '+ Agregar fila',
     adminItemPlaceholder: 'Ej. Sinteceps',
     adminErrLoadout: 'Agrega al menos una fila con texto al loadout.',
-    adminDelete: 'Eliminar'
+    adminDelete: 'Eliminar',
+    adminDeleteCatalogConfirm: (name) => `¿Eliminar la build “${name}” de la app? Dejará de mostrarse en recomendaciones y listados.`
   };
 
   function langVariant(code) {
