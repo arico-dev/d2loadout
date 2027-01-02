@@ -224,8 +224,10 @@ function renderHead({ title, description, canonical, ogType = 'website', jsonLdG
   <link rel="preload" href="/assets/fonts/rajdhani-700-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/rajdhani-600-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="/styles.css" />
   <script type="application/ld+json">
@@ -385,6 +387,7 @@ function renderHub(data) {
       name: title,
       description,
       inLanguage: 'es-ES',
+      image: `${SITE}/assets/og-card.png`,
       isPartOf: { '@id': `${SITE}/#website` },
       breadcrumb: { '@id': `${url}#breadcrumb` },
       mainEntity: {
@@ -471,6 +474,7 @@ function renderActivity(data, activity) {
       name: title,
       description,
       inLanguage: 'es-ES',
+      image: `${SITE}/assets/og-card.png`,
       isPartOf: { '@id': `${SITE}/#website` },
       breadcrumb: { '@id': `${url}#breadcrumb` },
       mainEntity: {
@@ -605,6 +609,7 @@ function renderBuild(data, build) {
       headline: title,
       description,
       inLanguage: 'es-ES',
+      image: `${SITE}/assets/og-card.png`,
       isPartOf: { '@id': `${SITE}/#website` },
       author: { '@type': 'Organization', name: 'D2 Loadout', url: `${SITE}/` },
       publisher: { '@id': `${SITE}/#organization` },

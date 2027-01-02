@@ -34,9 +34,11 @@
   <link rel="preload" href="./assets/fonts/rajdhani-700-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/rajdhani-600-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png" />
-  <link rel="icon" type="image/x-icon" href="./favicon.ico" sizes="32x32" />
-  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="./styles.css" />
   <script src="./js/i18n.js"></script>
   <script src="./js/landing.js"></script>
@@ -52,6 +54,7 @@
         "alternateName": ["d2loadout", "d2loadout.site"],
         "description": "Builds recomendadas de Destiny 2 por actividad y modificadores, checklist contra tu inventario de Bungie (solo lectura) y loadout listo para DIM.",
         "inLanguage": ["es-ES", "es-MX", "en"],
+        "image": "https://www.d2loadout.site/assets/og-card.png",
         "publisher": { "@id": "https://www.d2loadout.site/#organization" }
       },
       {
@@ -60,6 +63,13 @@
         "name": "D2 Loadout",
         "alternateName": ["d2loadout", "d2loadout.site"],
         "url": "https://www.d2loadout.site/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://www.d2loadout.site/assets/icon-512.png",
+          "width": 512,
+          "height": 512
+        },
+        "image": "https://www.d2loadout.site/assets/og-card.png",
         "sameAs": ["https://github.com/arico-dev/d2loadout"]
       },
       {
@@ -72,6 +82,7 @@
         "operatingSystem": "Web",
         "isAccessibleForFree": true,
         "inLanguage": ["es-ES", "es-MX", "en"],
+        "image": "https://www.d2loadout.site/assets/og-card.png",
         "publisher": { "@id": "https://www.d2loadout.site/#organization" }
       }
     ]
