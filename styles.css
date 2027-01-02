@@ -674,6 +674,76 @@ html.auth-pending .landing { visibility: hidden; }
   color: #14110b;
 }
 
+/* Guías enlazadas desde la landing (contenido SEO estático) */
+.landing-guides {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.guides-head { max-width: 720px; margin-bottom: 14px; }
+.guides-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.guides-lead {
+  max-width: 64ch;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+.guides-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guides-grid li { display: flex; min-width: 0; }
+.guide-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 15px;
+  background: var(--bg-surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--accent);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+.guide-card:hover { border-color: var(--accent-muted); background: var(--bg-input); }
+.guide-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.guide-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.guide-card:hover .guide-name { color: var(--accent); }
+.guide-desc { font-size: 13.5px; line-height: 1.45; color: var(--text-soft); }
+.guides-all { margin-top: 14px; }
+@media (max-width: 900px) {
+  .guides-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .landing-guides { margin-top: 22px; }
+  .guides-grid { grid-template-columns: 1fr; }
+  .guide-card { padding: 12px 13px; }
+  .guide-name { font-size: 18px; }
+}
+
 @keyframes landing-rise {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }

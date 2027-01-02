@@ -140,6 +140,20 @@
     setText('#previewCaption', t('pvCaption'));
     const steps = document.getElementById('landingSteps');
     if (steps) steps.setAttribute('aria-label', t('landingHow'));
+    setText('#landingGuidesKicker', t('landingGuidesKicker'));
+    setText('#landingGuidesTitle', t('landingGuidesTitle'));
+    setText('#landingGuidesLead', t('landingGuidesLead'));
+    setText('#landingGuidesAll', t('landingGuidesAll'));
+    for (const key of [
+      'guideOcasoTitle', 'guideOcasoDesc',
+      'guideRaidTitle', 'guideRaidDesc',
+      'guideDungeonTitle', 'guideDungeonDesc',
+      'guidePvpTitle', 'guidePvpDesc',
+      'guideGambitTitle', 'guideGambitDesc',
+      'guideCampaignTitle', 'guideCampaignDesc'
+    ]) {
+      setText(`#${key}`, t(key));
+    }
     setText('#footerNote', t('footerNote'));
     setText('#footerDim', t('footerDim'));
     setText('#footerGuides', t('footerGuides'));
