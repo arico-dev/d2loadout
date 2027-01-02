@@ -13,9 +13,9 @@ Diseñada para ser segura: **no lee memoria del juego, no se inyecta, no automat
 - Checklist accionable por build: qué falta, cobertura de campeones y alternativas del inventario.
 - Pestañas Recomendadas / Guardadas / Populares.
 - Favoritos con conteo compartido entre usuarios: el ranking de Populares se basa en los votos reales guardados en el servidor.
-- Conexión opcional con tu cuenta de Bungie (solo lectura) para importar tu inventario real de armas y armaduras, con filtros Todo / Armas / Exóticos / Armadura.
-- Enlaces compartidos de builds (`/app?build=...&activity=...&variant=...`); los enlaces viejos en `/` redirigen solos.
-- Panel de admin para publicar builds propias, oculto para usuarios normales: solo se muestra a cuentas autorizadas en el servidor (el servidor responde 401/403 en cualquier otro caso).
+- Conexión opcional con tu cuenta de Bungie (solo lectura) para importar tu inventario real de armas y armaduras, con filtros Todo / Armas / Exóticos / Armadura y selección rápida de resultados.
+- Enlaces compartidos de builds (`/app?build=...&activity=...&variant=...`): botón para copiar el enlace público y para copiar el loadout listo para DIM; los enlaces viejos en `/` redirigen solos.
+- Panel de admin para publicar, editar, duplicar y borrar builds propias, oculto para usuarios normales: solo se muestra a cuentas autorizadas en el servidor (el servidor responde 401/403 en cualquier otro caso).
 
 ## Arquitectura
 
@@ -38,6 +38,7 @@ D2 Loadout se ejecuta en Vercel y guarda builds, lista de cuentas autorizadas, l
 - `server.mjs` – servidor, proxy de solo lectura a Bungie, sesiones por visitante y API de builds publicadas
 - `api/app.js` – entrada de la función serverless para Vercel
 - `scripts/build-static.mjs` – genera el output estático público que publica Vercel
+- `scripts/check.mjs` – comprobación local (`npm run check`): sintaxis, JSON-LD, enlaces internos, iconos y sitemap
 - `scripts/seo-pages.mjs` – genera las guías estáticas de actividades y builds (`/destiny-2/...`) y el `sitemap.xml` a partir de `js/data.js`; el sitemap se sirve generado en `dist/sitemap.xml`
 - `vercel.json` – rewrites y cabeceras de seguridad para el despliegue
 - `supabase/schema.sql` – esquema de las tablas del servidor (builds, cuentas autorizadas, likes y sesiones)

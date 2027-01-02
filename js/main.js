@@ -32,6 +32,9 @@
   const inventoryTools = $('inventoryTools');
   const inventorySearch = $('inventorySearch');
   const inventoryFilters = $('inventoryFilters');
+  const inventoryBulk = $('inventoryBulk');
+  const invSelectResults = $('invSelectResults');
+  const invClearSelected = $('invClearSelected');
   const inventorySummary = $('inventorySummary');
   // Admin: publicar builds
   const adminOpenBtn = $('adminOpenBtn');
@@ -617,6 +620,46 @@
     return [...state.selectedMods].map(getModById).filter(Boolean);
   }
 
+  const HARD_COUNTERS = new Set(['anti_barrier', 'anti_overload', 'anti_unstoppable', 'shield_match']);
+  const ELEMENT_COUNTERS = new Set(['arc', 'solar', 'void', 'strand', 'stasis']);
+  const SUBCLASS_ELEMENT = {
+    'Solar': 'solar', 'Arco': 'arc', 'Vacío': 'void', 'Atadura': 'strand', 'Estasis': 'stasis'
+  };
+
+  // Los campeones y escudos son requisitos duros (hay que cubrirlos). Las
+  // sobrecargas, amenazas y reanimaciones limitadas son sinergias: suman si la
+  // build encaja, pero no la penalizan ni la marcan como "poco afín".
+  function modifierKind(mod) {
+    const counters = mod.counters || [];
+    if (counters.length && counters.every(c => ELEMENT_COUNTERS.has(c))) return 'synergy';
+    if (counters.includes('survivability')) return 'synergy';
+    if (mod.tag === 'champions' || counters.some(c => HARD_COUNTERS.has(c))) return 'counter';
+    if (mod.tag === 'threat' || counters.some(c => c.startsWith('resist_'))) return 'synergy';
+    return 'other';
+  }
+
+  function buildElementSet(build) {
+    const set = new Set(build.tags || []);
+    const elem = SUBCLASS_ELEMENT[build.subclass];
+    if (elem) set.add(elem);
+    return set;
+  }
+
+  function buildCoversCounter(build, mod) {
+    const counters = new Set(build.counters || []);
+    return (mod.counters || []).some(c => HARD_COUNTERS.has(c) && counters.has(c));
+  }
+
+  function buildMatchesSynergy(build, mod) {
+    const counters = mod.counters || [];
+    const elements = counters.filter(c => ELEMENT_COUNTERS.has(c));
+    if (elements.length) {
+      const tags = buildElementSet(build);
+      return elements.some(e => tags.has(e));
+    }
+    return (build.focus || []).includes('survivability') || (build.tags || []).includes('survivability');
+  }
+
   function scoreBuild(build, ctx) {
     let score = 0;
     const reasons = [];
@@ -649,17 +692,23 @@
       }
     }
 
-    const counters = new Set(build.counters || []);
     const covered = [];
     const unmet = [];
+    const synergy = [];
     for (const mod of ctx.modifiers) {
-      const ok = (mod.counters || []).some(c => counters.has(c));
-      if (ok) { score += 18; covered.push(mod); }
-      else { score -= 8; unmet.push(mod); }
+      const kind = modifierKind(mod);
+      if (kind === 'counter') {
+        if (buildCoversCounter(build, mod)) { score += 18; covered.push(mod); }
+        else { score -= 8; unmet.push(mod); }
+      } else if (kind === 'synergy' && buildMatchesSynergy(build, mod)) {
+        score += 8;
+        synergy.push(mod);
+      }
     }
 
     if (covered.length) positives.push(t('coversCounters', covered.map(m => loc(m.label)).join(', ')));
     if (unmet.length) warnings.push(t('needsCounters', unmet.map(m => loc(m.label)).join(', ')));
+    if (synergy.length) positives.push(t('synergyFit', synergy.map(m => loc(m.label)).join(', ')));
 
     const required = build.required || [];
     const recommended = build.recommended || [];
@@ -685,20 +734,20 @@
     }
 
     const checklist = buildChecklist(build, ctx, missingRequired, missingRecommended);
-    const fit = computeFit({ positives, warnings, missingRequired, covered, unmet, activityOverlap: activityOverlap.length });
+    const fit = computeFit({ positives, warnings, missingRequired, covered, unmet, synergy, activityOverlap: activityOverlap.length });
 
     return {
-      build, score, covered, unmet, missingRequired, missingRecommended,
+      build, score, covered, unmet, synergy, missingRequired, missingRecommended,
       ownedRequired, ownedRecommended, reasons: positives.slice(0, 3),
       warnings: warnings.slice(0, 2), checklist, fit
     };
   }
 
-  function computeFit({ positives, warnings, missingRequired, covered, unmet, activityOverlap }) {
+  function computeFit({ positives, warnings, missingRequired, covered, unmet, synergy = [], activityOverlap }) {
     let label = t('partial');
     let cls = 'fit-mid';
     if (missingRequired.length > 0 && positives.length <= 1) { label = t('notIdeal'); cls = 'fit-bad'; }
-    else if (warnings.length === 0 && (covered.length > 0 || activityOverlap > 0)) { label = t('goodFor'); cls = 'fit-good'; }
+    else if (warnings.length === 0 && (covered.length > 0 || synergy.length > 0 || activityOverlap > 0)) { label = t('goodFor'); cls = 'fit-good'; }
     else if (positives.length >= warnings.length) { label = t('partial'); cls = 'fit-mid'; }
     else { label = t('notIdeal'); cls = 'fit-bad'; }
     return { label, cls };
@@ -725,11 +774,13 @@
       items.push({ text: `${t('setBonusWord')}: ${build.setBonus.name}${pieces}`, cls: 'is-warn' });
     }
     const selectedMods = ctx.modifiers;
-    const counters = new Set(build.counters || []);
-    const unmet = selectedMods.filter(m => !(m.counters || []).some(c => counters.has(c)));
-    if (unmet.length) items.push({ text: t('noDirectCounter', unmet.map(m => loc(m.label)).join(', ')), cls: 'is-warn' });
-    else if (selectedMods.length) items.push({ text: t('modCoverageAll', selectedMods.length), cls: 'is-ok' });
-    else items.push({ text: t('noSpecial'), cls: 'is-ok' });
+    const hardMods = selectedMods.filter(m => modifierKind(m) === 'counter');
+    const unmetHard = hardMods.filter(m => !buildCoversCounter(build, m));
+    const synergyMods = selectedMods.filter(m => modifierKind(m) === 'synergy' && buildMatchesSynergy(build, m));
+    if (unmetHard.length) items.push({ text: t('noDirectCounter', unmetHard.map(m => loc(m.label)).join(', ')), cls: 'is-warn' });
+    else if (hardMods.length) items.push({ text: t('modCoverageAll', hardMods.length), cls: 'is-ok' });
+    if (synergyMods.length) items.push({ text: t('synergyFit', synergyMods.map(m => loc(m.label)).join(', ')), cls: 'is-ok' });
+    if (!selectedMods.length) items.push({ text: t('noSpecial'), cls: 'is-ok' });
 
     if (!items.length) items.push({ text: t('ready'), cls: 'is-ok' });
     const seen = new Set();
@@ -873,6 +924,12 @@
     return `<button type="button" class="btn-small copy-link-btn" data-copy="${escapeAttr(build.id)}" title="${escapeAttr(t('copyDimTitle'))}"><span class="copy-icon" aria-hidden="true"><img class="dim-icon" src="./assets/dim-icon.png" alt="" width="16" height="16"></span>${escapeHtml(t('copy'))}</button>`;
   }
 
+  const ICON_SHARE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+
+  function shareButtonHtml(build) {
+    return `<button type="button" class="btn-small share-link-btn" data-share="${escapeAttr(build.id)}" title="${escapeAttr(t('shareTitle'))}"><span class="copy-icon" aria-hidden="true">${ICON_SHARE}</span>${escapeHtml(t('share'))}</button>`;
+  }
+
   function youtubeVideoUrl(build) {
     const raw = String((build && build.videoUrl) || '').trim();
     if (!raw) return '';
@@ -1004,6 +1061,7 @@
           ${videoLinkHtml(b)}
           ${likeButtonHtml(b, liked, likes)}
           ${copyButtonHtml(b)}
+          ${shareButtonHtml(b)}
         </div>
       </article>`;
   }
@@ -1053,6 +1111,7 @@
           ${videoLinkHtml(b)}
           ${likeButtonHtml(b, liked, likes)}
           ${copyButtonHtml(b)}
+          ${shareButtonHtml(b)}
         </div>
       </article>`;
   }
@@ -1307,6 +1366,16 @@
     });
   }
 
+  // Copia el enlace público de la build con la selección actual para compartirla.
+  function copyShareLink(id) {
+    const b = byId(allBuilds(), id);
+    if (!b) return;
+    const link = buildShareUrl(id);
+    copyText(link).then((ok) => {
+      setOauthStatus(ok ? t('copiedShare') : `${t('shareUnavailable')} ${link}`, !ok);
+    });
+  }
+
   function escapeHtml(str) {
     return String(str ?? '')
       .replace(/&/g, '&amp;')
@@ -1357,9 +1426,10 @@
 
   function guessModTag(name) {
     const n = normalize(name);
-    if (n.includes('barrier') || n.includes('barrera') || n.includes('overload') || n.includes('sobrecarga') || n.includes('unstoppable') || n.includes('imparable')) return 'champions';
     if (n.includes('threat') || n.includes('amenaza')) return 'threat';
+    // "Sobrecarga de Arco/Solar/..." es un surge; "Sobrecarga" a secas es campeón.
     if (n.includes('surge') || n.includes('sobrecarga de')) return 'surge';
+    if (n.includes('barrier') || n.includes('barrera') || n.includes('overload') || n.includes('sobrecarga') || n.includes('unstoppable') || n.includes('imparable')) return 'champions';
     return 'other';
   }
 
@@ -1805,6 +1875,9 @@
     if (abSetName) abSetName.placeholder = t('adminSetNamePlaceholder');
     setLabelFor('inventorySearch', LANG === 'en' ? 'Search your inventory' : 'Buscar en tu inventario');
     if (inventoryFilters) inventoryFilters.setAttribute('aria-label', LANG === 'en' ? 'Filter inventory by type' : 'Filtrar inventario por tipo');
+    if (inventoryBulk) inventoryBulk.setAttribute('aria-label', t('invBulkLabel'));
+    if (invSelectResults) invSelectResults.textContent = t('invSelectResults');
+    if (invClearSelected) invClearSelected.textContent = t('invClearSelected');
     const viewTabsEl = document.querySelector('.view-tabs');
     if (viewTabsEl) viewTabsEl.setAttribute('aria-label', LANG === 'en' ? 'View' : 'Vista');
   }
@@ -1846,6 +1919,22 @@
     renderInventoryFilters();
     renderInventoryList();
   });
+
+  function applyInventoryBulk(mode) {
+    if (!state.inventory.length) return;
+    if (mode === 'select') {
+      for (const it of getFilteredInventory()) state.selected.add(String(it.hash));
+    } else {
+      state.selected.clear();
+    }
+    recomputeOwned();
+    renderInventoryList();
+    updateInventoryMeta();
+    recommend();
+  }
+
+  invSelectResults?.addEventListener('click', () => applyInventoryBulk('select'));
+  invClearSelected?.addEventListener('click', () => applyInventoryBulk('clear'));
 
   activitySearch.addEventListener('input', () => {
     state.activityQuery = activitySearch.value;
@@ -1911,11 +2000,19 @@
       if (nowLiked) state.liked.add(id); else state.liked.delete(id);
       syncLikeToServer(id, nowLiked);
       recommend();
+      // La tarjeta se vuelve a renderizar: devolver el foco al botón equivalente.
+      const again = recommendationsEl.querySelector(`[data-like="${CSS.escape(id)}"]`);
+      if (again) again.focus({ preventScroll: true });
       return;
     }
     const copyBtn = e.target.closest('[data-copy]');
     if (copyBtn) {
       copyBuild(copyBtn.dataset.copy);
+      return;
+    }
+    const shareBtn = e.target.closest('[data-share]');
+    if (shareBtn) {
+      copyShareLink(shareBtn.dataset.share);
       return;
     }
     if (e.target.closest('[data-clear-shared]')) {
@@ -2435,17 +2532,17 @@
           <span class="admin-list-meta">${escapeHtml(labelClass(b.class))} · ${escapeHtml(labelSubclass(b.subclass))} · ${escapeHtml(b.author || 'Admin')}</span>
         </div>
         <div class="admin-list-actions">
+          <button type="button" class="text-btn" data-admin-duplicate="${escapeAttr(b.id)}">${escapeHtml(t('adminDuplicate'))}</button>
           <button type="button" class="text-btn" data-admin-edit="${escapeAttr(b.id)}">${escapeHtml(t('adminEdit'))}</button>
           <button type="button" class="text-btn admin-danger" data-admin-delete="${escapeAttr(b.id)}">${escapeHtml(t('adminDelete'))}</button>
         </div>
       </div>`).join('');
   }
 
-  function startEditAdminBuild(id) {
-    const b = byId(ADMIN_BUILDS, id);
+  function populateAdminForm(b, { editing, nameOverride } = {}) {
     if (!b || !adminBuildForm) return;
-    adminEditingId = id;
-    abName.value = b.name || '';
+    adminEditingId = editing ? b.id : null;
+    abName.value = nameOverride ?? b.name ?? '';
     abAuthor.value = b.author || '';
     abClass.value = ['Cualquiera', 'Titán', 'Cazador', 'Hechicero'].includes(b.class) ? b.class : 'Cualquiera';
     abSubclass.value = ['A elección', 'Cualquiera', 'Solar', 'Arco', 'Vacío', 'Atadura', 'Estasis', 'Prismática'].includes(b.subclass) ? b.subclass : 'A elección';
@@ -2464,11 +2561,26 @@
     if (abSetPieces) abSetPieces.value = String(b.setBonus?.pieces || 0);
     if (abSetText) abSetText.value = b.setBonus?.description || '';
     syncItemPickers();
-    abSubmit.textContent = t('adminSave');
-    if (abCancelEdit) abCancelEdit.hidden = false;
+    abSubmit.textContent = editing ? t('adminSave') : t('adminPublish');
+    if (abCancelEdit) abCancelEdit.hidden = !editing;
     setAdminStatus(abStatus, '', false);
     adminModal?.querySelector('.admin-dialog')?.scrollTo({ top: 0, behavior: 'smooth' });
     abName.focus();
+  }
+
+  function startEditAdminBuild(id) {
+    const b = byId(ADMIN_BUILDS, id);
+    if (!b) return;
+    populateAdminForm(b, { editing: true });
+  }
+
+  function duplicateAdminBuild(id) {
+    const b = byId(ADMIN_BUILDS, id);
+    if (!b) return;
+    const suffix = LANG === 'en' ? ' (copy)' : ' (copia)';
+    const name = `${b.name || ''}${suffix}`.trim().slice(0, 80);
+    populateAdminForm(b, { editing: false, nameOverride: name });
+    setAdminStatus(abStatus, t('adminDuplicateReady'), false);
   }
 
   function showAdminPanel() {
@@ -2702,6 +2814,8 @@
   if (abList) abList.addEventListener('click', (e) => {
     const editBtn = e.target.closest('[data-admin-edit]');
     if (editBtn) { startEditAdminBuild(editBtn.dataset.adminEdit); return; }
+    const dupBtn = e.target.closest('[data-admin-duplicate]');
+    if (dupBtn) { duplicateAdminBuild(dupBtn.dataset.adminDuplicate); return; }
     const delBtn = e.target.closest('[data-admin-delete]');
     if (delBtn) deleteAdminBuild(delBtn.dataset.adminDelete);
   });
