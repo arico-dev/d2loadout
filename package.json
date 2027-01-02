@@ -5,7 +5,9 @@
   "description": "D2 Loadout: selector manual de actividad y builds recomendadas para Destiny 2 con datos oficiales de Bungie (solo lectura).",
   "type": "module",
   "scripts": {
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "build": "node scripts/build-static.mjs",
+    "check": "node scripts/check.mjs"
   },
   "engines": {
     "node": "24.x"
