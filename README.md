@@ -15,7 +15,9 @@ Diseñada para ser segura: **no lee memoria del juego, no se inyecta, no automat
 - Favoritos con conteo compartido entre usuarios: el ranking de Populares se basa en los votos reales guardados en el servidor.
 - Conexión opcional con tu cuenta de Bungie (solo lectura) para importar tu inventario real de armas y armaduras, con filtros Todo / Armas / Exóticos / Armadura y selección rápida de resultados.
 - Enlaces compartidos de builds (`/app?build=...&activity=...&variant=...`): botón para copiar el enlace público y para copiar el loadout listo para DIM; los enlaces viejos en `/` redirigen solos.
-- Panel de admin para publicar, editar, duplicar y borrar builds publicadas (propias y del catálogo base, con opción de restaurar las ocultas), oculto para usuarios normales: solo se muestra a cuentas autorizadas en el servidor (el servidor responde 401/403 en cualquier otro caso).
+- Botón “Ver build” en tarjetas, alternativas y panel de admin: abre un modal con el resumen completo de la build (enfoque, etiquetas, contadores, equipo clave y recomendado, loadout, set bonus y mods).
+- Mods de armadura y artefacto por build: hasta 5 ranuras para casco, brazos, pecho, piernas y objeto de clase, más 7 ranuras del artefacto, editables desde el admin y visibles en “Ver build”.
+- Panel de admin renovado (editor en un panel y builds publicadas con búsqueda en otro) para publicar, editar, duplicar y borrar builds publicadas (propias y del catálogo base, con opción de restaurar las ocultas), oculto para usuarios normales: solo se muestra a cuentas autorizadas en el servidor (el servidor responde 401/403 en cualquier otro caso).
 
 ## Arquitectura
 

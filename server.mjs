@@ -731,6 +731,22 @@ const ADMIN_TAGS = [
 ];
 const ADMIN_COUNTERS = ['anti_barrier', 'anti_overload', 'anti_unstoppable', 'shield_match'];
 const ADMIN_SLOTS = ['Subclase', 'Exótico', 'Arma', 'Primaria', 'Energética', 'Especial', 'Pesada', 'Alternativa', 'Mods', 'Stats'];
+const ADMIN_ARMOR_MOD_SLOTS = ['helmet', 'arms', 'chest', 'legs', 'classItem'];
+const ADMIN_ARMOR_MODS_PER_SLOT = 5;
+const ADMIN_ARTIFACT_MODS = 7;
+
+function normalizeAdminModList(value, max) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  for (const raw of value) {
+    if (typeof raw !== 'string' && typeof raw !== 'number') continue;
+    const mod = String(raw).trim().slice(0, 80);
+    if (!mod) continue;
+    out.push(mod);
+    if (out.length >= max) break;
+  }
+  return out;
+}
 const SAFE_ID_RE = /^[a-z0-9_]{2,48}$/i;
 
 function normalizeSearchText(value) {
@@ -778,6 +794,15 @@ function normalizeAdminBuild(input, existing = null) {
     if (loadout.length >= 12) break;
   }
   if (!loadout.length) throw new Error('Añade al menos una fila al loadout.');
+
+  // Mods de armadura (5 ranuras por pieza) y del artefacto (7 ranuras), opcionales.
+  const armorModsRaw = src.armorMods && typeof src.armorMods === 'object' && !Array.isArray(src.armorMods) ? src.armorMods : {};
+  const armorMods = {};
+  for (const slot of ADMIN_ARMOR_MOD_SLOTS) {
+    const mods = normalizeAdminModList(armorModsRaw[slot], ADMIN_ARMOR_MODS_PER_SLOT);
+    if (mods.length) armorMods[slot] = mods;
+  }
+  const artifactMods = normalizeAdminModList(src.artifactMods, ADMIN_ARTIFACT_MODS);
 
   const whyRaw = Array.isArray(src.why) ? src.why : String(src.why || '').split(/\r?\n/);
   const why = whyRaw.map(x => String(x || '').trim().slice(0, 240)).filter(Boolean).slice(0, 6);
@@ -853,6 +878,8 @@ function normalizeAdminBuild(input, existing = null) {
     required,
     recommended,
     loadout,
+    ...(Object.keys(armorMods).length ? { armorMods } : {}),
+    ...(artifactMods.length ? { artifactMods } : {}),
     why,
     ...(videoUrl ? { videoUrl } : {}),
     ...(setBonus ? { setBonus } : {}),

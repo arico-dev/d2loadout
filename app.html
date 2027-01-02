@@ -215,147 +215,219 @@
     <div class="admin-backdrop" data-admin-close></div>
     <div class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
       <div class="admin-head">
-        <div>
+        <div class="admin-head-main">
           <p class="admin-kicker" id="adminKicker">Admin</p>
           <h2 id="adminTitle">Panel de admin</h2>
+          <p class="admin-subtitle" id="adminSubtitle">Publica, edita y revisa las builds del sitio.</p>
         </div>
         <button type="button" id="adminCloseBtn" class="admin-close" aria-label="Cerrar">×</button>
       </div>
 
       <div id="adminLogin" class="admin-login">
-        <p class="admin-help" id="adminGateText">Conecta tu cuenta de Bungie con una cuenta autorizada para administrar builds.</p>
-        <div class="admin-login-row">
-          <button type="button" id="adminConnectBtn" class="btn-small">Conectar con Bungie</button>
-          <button type="button" id="adminRetryBtn" class="btn-small">Reintentar</button>
+        <div class="admin-login-card">
+          <span class="admin-login-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+          <h3 class="admin-login-title" id="adminLoginTitle">Acceso restringido</h3>
+          <p class="admin-help" id="adminGateText">Conecta tu cuenta de Bungie con una cuenta autorizada para administrar builds.</p>
+          <div class="admin-login-row">
+            <button type="button" id="adminConnectBtn" class="btn-small admin-primary">Conectar con Bungie</button>
+            <button type="button" id="adminRetryBtn" class="btn-small">Reintentar</button>
+          </div>
+          <p id="adminLoginStatus" class="admin-status" aria-live="polite"></p>
+          <p class="admin-hint" id="adminGateHint">El acceso de admin depende de la lista de cuentas de Bungie autorizadas en el servidor (ADMIN_MEMBERSHIP_IDS o .cache/admins.json).</p>
         </div>
-        <p id="adminLoginStatus" class="admin-status" aria-live="polite"></p>
-        <p class="admin-hint" id="adminGateHint">El acceso de admin depende de la lista de cuentas de Bungie autorizadas en el servidor (ADMIN_MEMBERSHIP_IDS o .cache/admins.json).</p>
       </div>
 
       <div id="adminPanel" class="admin-panel" hidden>
         <div class="admin-session">
-          <span class="admin-session-label" id="adminSessionLabel">Sesión de admin activa</span>
+          <span class="admin-session-label"><span class="admin-session-dot" aria-hidden="true"></span><span id="adminSessionLabel">Sesión de admin activa</span></span>
+          <span id="abStatus" class="admin-status" aria-live="polite"></span>
           <button type="button" id="adminLogoutBtn" class="text-btn">Salir</button>
         </div>
 
-        <form id="adminBuildForm" class="admin-form" novalidate>
-          <div class="admin-grid">
-            <div class="field">
-              <label for="abName" id="abNameLabel">Nombre de la build *</label>
-              <input id="abName" class="text-input" type="text" maxlength="80" required autocomplete="off" />
+        <div class="admin-workspace">
+          <form id="adminBuildForm" class="admin-form" novalidate>
+            <div class="admin-editor-head">
+              <div>
+                <h3 class="admin-section-title" id="abFormTitle">Publicar build</h3>
+                <p class="admin-help" id="abFormHint">Completa los campos y publica la build.</p>
+              </div>
+              <span class="admin-edit-pill" id="abEditPill" hidden>Editando</span>
             </div>
-            <div class="field">
-              <label for="abAuthor" id="abAuthorLabel">Autor</label>
-              <input id="abAuthor" class="text-input" type="text" maxlength="60" autocomplete="off" />
+
+            <section class="admin-card" aria-labelledby="abIdentityTitle">
+              <div class="admin-card-head">
+                <span class="admin-card-num" aria-hidden="true">01</span>
+                <h4 class="admin-card-title" id="abIdentityTitle">Identidad</h4>
+              </div>
+              <div class="admin-grid">
+                <div class="field">
+                  <label for="abName" id="abNameLabel">Nombre de la build *</label>
+                  <input id="abName" class="text-input" type="text" maxlength="80" required autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="abAuthor" id="abAuthorLabel">Autor</label>
+                  <input id="abAuthor" class="text-input" type="text" maxlength="60" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="abClass" id="abClassLabel">Clase</label>
+                  <select id="abClass">
+                    <option value="Cualquiera">Cualquiera</option>
+                    <option value="Titán">Titán</option>
+                    <option value="Cazador">Cazador</option>
+                    <option value="Hechicero">Hechicero</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="abSubclass" id="abSubclassLabel">Subclase</label>
+                  <select id="abSubclass">
+                    <option value="A elección">A elección</option>
+                    <option value="Solar">Solar</option>
+                    <option value="Arco">Arco</option>
+                    <option value="Vacío">Vacío</option>
+                    <option value="Atadura">Atadura</option>
+                    <option value="Estasis">Estasis</option>
+                    <option value="Prismática">Prismática</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section class="admin-card" aria-labelledby="abClassifTitle">
+              <div class="admin-card-head">
+                <span class="admin-card-num" aria-hidden="true">02</span>
+                <h4 class="admin-card-title" id="abClassifTitle">Clasificación</h4>
+              </div>
+              <div class="admin-subgroup" role="group" aria-labelledby="abFocusLegend">
+                <p class="admin-subgroup-title" id="abFocusLegend">Enfoque</p>
+                <div class="admin-checks" id="abFocusChecks"></div>
+              </div>
+              <div class="admin-subgroup" role="group" aria-labelledby="abTagsLegend">
+                <p class="admin-subgroup-title" id="abTagsLegend">Actividades / etiquetas</p>
+                <div class="admin-checks" id="abTagsChecks"></div>
+              </div>
+              <div class="admin-subgroup" role="group" aria-labelledby="abCountersLegend">
+                <p class="admin-subgroup-title" id="abCountersLegend">Campeones / contadores</p>
+                <div class="admin-checks" id="abCountersChecks"></div>
+              </div>
+            </section>
+
+            <section class="admin-card" aria-labelledby="abGearTitle">
+              <div class="admin-card-head">
+                <span class="admin-card-num" aria-hidden="true">03</span>
+                <h4 class="admin-card-title" id="abGearTitle">Equipo</h4>
+              </div>
+              <div class="admin-pickers-grid">
+                <div class="admin-picker-field" role="group" aria-labelledby="abRequiredLegend">
+                  <p class="admin-subgroup-title" id="abRequiredLegend">Equipo clave (requisitos)</p>
+                  <p class="admin-help" id="abRequiredHint">Busca por nombre y agrega ítems del catálogo completo. Se usa para la checklist y “Te falta”.</p>
+                  <div class="admin-picker">
+                    <input id="abRequiredSearch" class="text-input" type="search" placeholder="Buscar exótico, arma o armadura…" autocomplete="off" />
+                    <div class="admin-picker-results" id="abRequiredResults" hidden></div>
+                    <div class="admin-picker-selected" id="abRequiredSelected"></div>
+                  </div>
+                </div>
+                <div class="admin-picker-field" role="group" aria-labelledby="abRecommendedLegend">
+                  <p class="admin-subgroup-title" id="abRecommendedLegend">Equipo recomendado (opcional)</p>
+                  <p class="admin-help" id="abRecommendedHint">Opcional: ítems que mejoran la build.</p>
+                  <div class="admin-picker">
+                    <input id="abRecommendedSearch" class="text-input" type="search" placeholder="Buscar exótico, arma o armadura…" autocomplete="off" />
+                    <div class="admin-picker-results" id="abRecommendedResults" hidden></div>
+                    <div class="admin-picker-selected" id="abRecommendedSelected"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="admin-card" aria-labelledby="abLoadoutTitle">
+              <div class="admin-card-head">
+                <span class="admin-card-num" aria-hidden="true">04</span>
+                <h4 class="admin-card-title" id="abLoadoutTitle">Loadout</h4>
+              </div>
+              <div class="admin-field-block">
+                <div class="admin-block-head">
+                  <p class="admin-help" id="abLoadoutHint">Filas del loadout sugerido.</p>
+                  <button type="button" id="abAddRow" class="text-btn admin-add-row">+ Agregar fila</button>
+                </div>
+                <div id="abLoadoutRows" class="admin-loadout-rows"></div>
+              </div>
+            </section>
+
+            <section class="admin-card" aria-labelledby="abModsTitle">
+              <div class="admin-card-head">
+                <span class="admin-card-num" aria-hidden="true">05</span>
+                <h4 class="admin-card-title" id="abModsTitle">Mods de armadura y artefacto</h4>
+              </div>
+              <p class="admin-help" id="abModsHint">Rellena hasta 5 mods por pieza de armadura y hasta 7 del artefacto. Se muestran en “Ver build”.</p>
+              <div class="admin-mods-grid" id="abModsGrid"></div>
+            </section>
+
+            <section class="admin-card" aria-labelledby="abSetTitle">
+              <div class="admin-card-head">
+                <span class="admin-card-num" aria-hidden="true">06</span>
+                <h4 class="admin-card-title" id="abSetTitle">Set bonus</h4>
+              </div>
+              <div class="admin-grid">
+                <div class="field">
+                  <label for="abSetName" id="abSetNameLabel">Set bonus (nombre)</label>
+                  <input id="abSetName" class="text-input" type="text" maxlength="80" placeholder="Nombre del conjunto de armadura" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="abSetPieces" id="abSetPiecesLabel">Piezas para el bonus</label>
+                  <select id="abSetPieces">
+                    <option value="0">—</option>
+                    <option value="2">2 piezas</option>
+                    <option value="4">4 piezas</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="abSetText" id="abSetTextLabel">Qué da el set bonus</label>
+                <textarea id="abSetText" class="text-input admin-textarea" rows="2" maxlength="300" placeholder="Descripción breve del bonus"></textarea>
+              </div>
+            </section>
+
+            <section class="admin-card" aria-labelledby="abNotesTitle">
+              <div class="admin-card-head">
+                <span class="admin-card-num" aria-hidden="true">07</span>
+                <h4 class="admin-card-title" id="abNotesTitle">Notas y video</h4>
+              </div>
+              <div class="field">
+                <label for="abWhy" id="abWhyLabel">Por qué funciona (una razón por línea)</label>
+                <textarea id="abWhy" class="text-input admin-textarea" rows="3" maxlength="600"></textarea>
+              </div>
+              <div class="field">
+                <label for="abVideo" id="abVideoLabel">Video de YouTube (opcional)</label>
+                <input id="abVideo" class="text-input" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" maxlength="300" />
+              </div>
+            </section>
+
+            <div class="admin-form-actions">
+              <button type="submit" id="abSubmit" class="btn-small admin-primary">Publicar build</button>
+              <button type="button" id="abCancelEdit" class="btn-small" hidden>Cancelar edición</button>
             </div>
-            <div class="field">
-              <label for="abClass" id="abClassLabel">Clase</label>
-              <select id="abClass">
-                <option value="Cualquiera">Cualquiera</option>
-                <option value="Titán">Titán</option>
-                <option value="Cazador">Cazador</option>
-                <option value="Hechicero">Hechicero</option>
-              </select>
+          </form>
+
+          <aside class="admin-side" aria-labelledby="abListTitle">
+            <div class="admin-side-head">
+              <h3 class="admin-section-title" id="abListTitle">Builds publicadas</h3>
+              <span class="admin-list-count" id="abListCount"></span>
             </div>
-            <div class="field">
-              <label for="abSubclass" id="abSubclassLabel">Subclase</label>
-              <select id="abSubclass">
-                <option value="A elección">A elección</option>
-                <option value="Solar">Solar</option>
-                <option value="Arco">Arco</option>
-                <option value="Vacío">Vacío</option>
-                <option value="Atadura">Atadura</option>
-                <option value="Estasis">Estasis</option>
-                <option value="Prismática">Prismática</option>
-              </select>
+            <div class="admin-side-tools">
+              <label class="sr-only" for="abListSearch" id="abListSearchLabel">Buscar build</label>
+              <input id="abListSearch" class="text-input admin-list-search" type="search" placeholder="Buscar build…" autocomplete="off" />
             </div>
-          </div>
-
-          <fieldset class="admin-fieldset">
-            <legend id="abFocusLegend">Enfoque</legend>
-            <div class="admin-checks" id="abFocusChecks"></div>
-          </fieldset>
-
-          <fieldset class="admin-fieldset">
-            <legend id="abTagsLegend">Actividades / etiquetas</legend>
-            <div class="admin-checks" id="abTagsChecks"></div>
-          </fieldset>
-
-          <fieldset class="admin-fieldset">
-            <legend id="abCountersLegend">Campeones / contadores</legend>
-            <div class="admin-checks" id="abCountersChecks"></div>
-          </fieldset>
-
-          <fieldset class="admin-fieldset">
-            <legend id="abRequiredLegend">Equipo clave (requisitos)</legend>
-            <p class="admin-help" id="abRequiredHint">Busca por nombre y agrega ítems del catálogo completo. Se usa para la checklist y “Te falta”.</p>
-            <div class="admin-picker">
-              <input id="abRequiredSearch" class="text-input" type="search" placeholder="Buscar exótico, arma o armadura…" autocomplete="off" />
-              <div class="admin-picker-results" id="abRequiredResults" hidden></div>
-              <div class="admin-picker-selected" id="abRequiredSelected"></div>
-            </div>
-          </fieldset>
-
-          <fieldset class="admin-fieldset">
-            <legend id="abRecommendedLegend">Equipo recomendado (opcional)</legend>
-            <p class="admin-help" id="abRecommendedHint">Opcional: ítems que mejoran la build.</p>
-            <div class="admin-picker">
-              <input id="abRecommendedSearch" class="text-input" type="search" placeholder="Buscar exótico, arma o armadura…" autocomplete="off" />
-              <div class="admin-picker-results" id="abRecommendedResults" hidden></div>
-              <div class="admin-picker-selected" id="abRecommendedSelected"></div>
-            </div>
-          </fieldset>
-
-          <div class="admin-field-block">
-            <div class="admin-block-head">
-              <span class="field-label" id="abLoadoutLabel">Loadout</span>
-              <button type="button" id="abAddRow" class="text-btn">+ Agregar fila</button>
-            </div>
-            <div id="abLoadoutRows" class="admin-loadout-rows"></div>
-          </div>
-
-          <div class="admin-grid">
-            <div class="field">
-              <label for="abSetName" id="abSetNameLabel">Set bonus (nombre)</label>
-              <input id="abSetName" class="text-input" type="text" maxlength="80" placeholder="Nombre del conjunto de armadura" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="abSetPieces" id="abSetPiecesLabel">Piezas para el bonus</label>
-              <select id="abSetPieces">
-                <option value="0">—</option>
-                <option value="2">2 piezas</option>
-                <option value="4">4 piezas</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="abSetText" id="abSetTextLabel">Qué da el set bonus</label>
-            <textarea id="abSetText" class="text-input admin-textarea" rows="2" maxlength="300" placeholder="Descripción breve del bonus"></textarea>
-          </div>
-
-          <div class="field">
-            <label for="abWhy" id="abWhyLabel">Por qué funciona (una razón por línea)</label>
-            <textarea id="abWhy" class="text-input admin-textarea" rows="3" maxlength="600"></textarea>
-          </div>
-
-          <div class="field">
-            <label for="abVideo" id="abVideoLabel">Video de YouTube (opcional)</label>
-            <input id="abVideo" class="text-input" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" maxlength="300" />
-          </div>
-
-          <div class="admin-form-actions">
-            <button type="submit" id="abSubmit" class="btn-small admin-primary">Publicar build</button>
-            <button type="button" id="abCancelEdit" class="btn-small" hidden>Cancelar edición</button>
-            <span id="abStatus" class="admin-status" aria-live="polite"></span>
-          </div>
-        </form>
-
-        <div class="admin-list-block">
-          <h3 class="admin-subtitle" id="abListTitle">Builds publicadas</h3>
-          <div id="abList" class="admin-list"></div>
+            <div id="abList" class="admin-list"></div>
+          </aside>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="buildDetailModal" class="detail-modal" hidden>
+    <div class="detail-backdrop" data-detail-close></div>
+    <div id="buildDetailDialog" class="detail-dialog" role="dialog" aria-modal="true" aria-labelledby="buildDetailTitle">
+      <button type="button" id="buildDetailClose" class="detail-close" data-detail-close aria-label="Cerrar">×</button>
+      <div id="buildDetailBody" class="detail-body"></div>
     </div>
   </div>
 

@@ -73,6 +73,14 @@
   const abCancelEdit = $('abCancelEdit');
   const abStatus = $('abStatus');
   const abList = $('abList');
+  const abModsGrid = $('abModsGrid');
+  const abEditPill = $('abEditPill');
+  const abListSearch = $('abListSearch');
+  const abListCount = $('abListCount');
+  const buildDetailModal = $('buildDetailModal');
+  const buildDetailDialog = $('buildDetailDialog');
+  const buildDetailBody = $('buildDetailBody');
+  const buildDetailClose = $('buildDetailClose');
 
   const STORAGE_KEY = 'd2loadout-v2';
 
@@ -936,6 +944,10 @@
     return `<button type="button" class="btn-small share-link-btn" data-share="${escapeAttr(build.id)}" title="${escapeAttr(t('shareTitle'))}"><span class="copy-icon" aria-hidden="true">${ICON_SHARE}</span>${escapeHtml(t('share'))}</button>`;
   }
 
+  function detailButtonHtml(build, cls = 'btn-small detail-link-btn') {
+    return `<button type="button" class="${cls}" data-build-detail="${escapeAttr(build.id)}" aria-label="${escapeAttr(`${t('viewBuild')}: ${build.name}`)}">${escapeHtml(t('viewBuild'))}</button>`;
+  }
+
   function youtubeVideoUrl(build) {
     const raw = String((build && build.videoUrl) || '').trim();
     if (!raw) return '';
@@ -1064,6 +1076,7 @@
           </ul>
         </div>
         <div class="card-actions">
+          ${detailButtonHtml(b)}
           ${videoLinkHtml(b)}
           ${likeButtonHtml(b, liked, likes)}
           ${copyButtonHtml(b)}
@@ -1114,6 +1127,7 @@
         </div>
 
         <div class="card-actions">
+          ${detailButtonHtml(b)}
           ${videoLinkHtml(b)}
           ${likeButtonHtml(b, liked, likes)}
           ${copyButtonHtml(b)}
@@ -1194,6 +1208,7 @@
           </div>
           <span class="alt-meta-right">
             <span class="fit-badge small ${r.fit.cls}">${escapeHtml(r.fit.label)}</span>
+            ${detailButtonHtml(b, 'text-btn alt-detail-btn')}
             ${videoLinkHtml(b)}
             ${likeButtonHtml(b, liked, likes, true)}
           </span>
@@ -1831,6 +1846,8 @@
     if (adminOpenBtn) adminOpenBtn.textContent = t('adminBtn');
     setText('#adminKicker', 'Admin');
     setText('#adminTitle', t('adminTitle'));
+    setText('#adminSubtitle', t('adminSubtitle'));
+    setText('#adminLoginTitle', t('adminLoginTitle'));
     if (adminCloseBtn) adminCloseBtn.setAttribute('aria-label', t('adminClose'));
     if (adminGateText) adminGateText.textContent = adminGateMessage(adminGateReason);
     if (adminGateHint) adminGateHint.textContent = t('adminGateHint');
@@ -1863,6 +1880,14 @@
     setText('#abRecommendedHint', t('adminRecommendedHint'));
     setText('#abLoadoutLabel', t('adminLoadout'));
     if (abAddRow) abAddRow.textContent = t('adminAddRow');
+    setText('#abIdentityTitle', t('adminIdentityTitle'));
+    setText('#abClassifTitle', t('adminClassifTitle'));
+    setText('#abGearTitle', t('adminGearTitle'));
+    setText('#abLoadoutTitle', t('adminLoadout'));
+    setText('#abModsTitle', t('adminModsTitle'));
+    setText('#abModsHint', t('adminArmorModsHint'));
+    setText('#abSetTitle', t('adminSetTitle'));
+    setText('#abNotesTitle', t('adminNotesTitle'));
     setText('#abWhyLabel', t('adminWhy'));
     if (abWhy) abWhy.placeholder = t('adminWhyPlaceholder');
     setText('#abSetNameLabel', t('adminSetName'));
@@ -1876,6 +1901,8 @@
     if (abSubmit) abSubmit.textContent = adminEditingId ? t('adminSave') : t('adminPublish');
     if (abCancelEdit) abCancelEdit.textContent = t('adminCancelEdit');
     setText('#abListTitle', t('adminListTitle'));
+    setText('#abListSearchLabel', t('adminListSearchLabel'));
+    if (abListSearch) abListSearch.placeholder = t('adminListSearch');
     if (abRequiredSearch) abRequiredSearch.placeholder = t('adminItemSearchPlaceholder');
     if (abRecommendedSearch) abRecommendedSearch.placeholder = t('adminItemSearchPlaceholder');
     if (abSetName) abSetName.placeholder = t('adminSetNamePlaceholder');
@@ -1886,6 +1913,9 @@
     if (invClearSelected) invClearSelected.textContent = t('invClearSelected');
     const viewTabsEl = document.querySelector('.view-tabs');
     if (viewTabsEl) viewTabsEl.setAttribute('aria-label', LANG === 'en' ? 'View' : 'Vista');
+    renderAdminModsInputs();
+    updateAdminFormChrome();
+    if (buildDetailModal && !buildDetailModal.hidden) renderBuildDetail();
   }
 
   // Events
@@ -1997,6 +2027,13 @@
 
 
   recommendationsEl.addEventListener('click', (e) => {
+    const detailBtn = e.target.closest('[data-build-detail]');
+    if (detailBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openBuildDetail(detailBtn.dataset.buildDetail, detailBtn);
+      return;
+    }
     const likeBtn = e.target.closest('[data-like]');
     if (likeBtn) {
       e.preventDefault();
@@ -2118,6 +2155,7 @@
     setCheckedValues('abCounters', savedChecks.abCounters);
     syncItemPickers();
     renderAdminList();
+    if (buildDetailModal && !buildDetailModal.hidden) renderBuildDetail();
     recommend();
     manifestAutoTried = false;
     loadRealModifiers();
@@ -2141,6 +2179,36 @@
     el.classList.toggle('is-error', !!isError);
   }
 
+  const ARMOR_MOD_SLOTS = [
+    { key: 'helmet', labelKey: 'armorSlotHelmet' },
+    { key: 'arms', labelKey: 'armorSlotArms' },
+    { key: 'chest', labelKey: 'armorSlotChest' },
+    { key: 'legs', labelKey: 'armorSlotLegs' },
+    { key: 'classItem', labelKey: 'armorSlotClassItem' }
+  ];
+  const ARMOR_MOD_COUNT = 5;
+  const ARTIFACT_MOD_COUNT = 7;
+
+  function normalizeModListClient(value, max) {
+    if (!Array.isArray(value)) return [];
+    const out = [];
+    for (const raw of value) {
+      if (typeof raw !== 'string' && typeof raw !== 'number') continue;
+      const mod = String(raw).trim().slice(0, 80);
+      if (!mod) continue;
+      out.push(mod);
+      if (out.length >= max) break;
+    }
+    return out;
+  }
+
+  function normalizeArmorModsClient(raw) {
+    const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const out = {};
+    for (const slot of ARMOR_MOD_SLOTS) out[slot.key] = normalizeModListClient(src[slot.key], ARMOR_MOD_COUNT);
+    return out;
+  }
+
   function normalizeAdminBuildClient(b) {
     return {
       ...b,
@@ -2150,6 +2218,8 @@
       required: Array.isArray(b.required) ? b.required : [],
       recommended: Array.isArray(b.recommended) ? b.recommended : [],
       loadout: Array.isArray(b.loadout) ? b.loadout : [],
+      armorMods: normalizeArmorModsClient(b.armorMods),
+      artifactMods: normalizeModListClient(b.artifactMods, ARTIFACT_MOD_COUNT),
       why: Array.isArray(b.why) ? b.why : []
     };
   }
@@ -2476,6 +2546,93 @@
     abLoadoutRows.appendChild(wrap);
   }
 
+  function readModGridValues() {
+    const values = {};
+    if (!abModsGrid) return values;
+    for (const input of abModsGrid.querySelectorAll('[data-mod-kind][data-mod-index]')) {
+      const kind = input.dataset.modKind;
+      const idx = Number(input.dataset.modIndex);
+      if (!kind || !Number.isInteger(idx) || idx < 0) continue;
+      if (!values[kind]) values[kind] = [];
+      values[kind][idx] = input.value || '';
+    }
+    return values;
+  }
+
+  function modSlotRowHtml(kind, index, label, values) {
+    const val = (values[kind] && values[kind][index]) || '';
+    const slotNum = index + 1;
+    return `<label class="admin-mod-slot">
+        <span class="admin-mod-num" aria-hidden="true">${slotNum}</span>
+        <input class="text-input admin-mod-input" type="text" maxlength="80" autocomplete="off" data-mod-kind="${escapeAttr(kind)}" data-mod-index="${index}" value="${escapeAttr(val)}" aria-label="${escapeAttr(t('adminModSlotAria', label, slotNum))}" placeholder="${escapeAttr(t('adminModPlaceholder'))}" />
+      </label>`;
+  }
+
+  function renderAdminModsInputs() {
+    if (!abModsGrid) return;
+    const values = readModGridValues();
+    const pieceHtml = ARMOR_MOD_SLOTS.map(slot => {
+      const label = t(slot.labelKey);
+      const rows = Array.from({ length: ARMOR_MOD_COUNT }, (_, i) => modSlotRowHtml(slot.key, i, label, values)).join('');
+      return `<div class="admin-mod-piece" data-mod-piece="${escapeAttr(slot.key)}">
+          <div class="admin-mod-piece-head">
+            <h5 class="admin-mod-piece-title">${escapeHtml(label)}</h5>
+            <span class="admin-mod-count" aria-hidden="true">${ARMOR_MOD_COUNT}</span>
+          </div>
+          <div class="admin-mod-slots">${rows}</div>
+        </div>`;
+    }).join('');
+    const artifactLabel = t('armorSlotArtifact');
+    const artifactRows = Array.from({ length: ARTIFACT_MOD_COUNT }, (_, i) => modSlotRowHtml('artifact', i, artifactLabel, values)).join('');
+    abModsGrid.innerHTML = pieceHtml + `<div class="admin-mod-piece admin-mod-piece--artifact" data-mod-piece="artifact">
+        <div class="admin-mod-piece-head">
+          <h5 class="admin-mod-piece-title">${escapeHtml(artifactLabel)}</h5>
+          <span class="admin-mod-count" aria-hidden="true">${ARTIFACT_MOD_COUNT}</span>
+        </div>
+        <div class="admin-mod-slots">${artifactRows}</div>
+      </div>`;
+  }
+
+  function fillModInputs(build) {
+    if (!abModsGrid) return;
+    const armor = build && build.armorMods && typeof build.armorMods === 'object' ? build.armorMods : {};
+    for (const slot of ARMOR_MOD_SLOTS) {
+      const list = Array.isArray(armor[slot.key]) ? armor[slot.key] : [];
+      for (let i = 0; i < ARMOR_MOD_COUNT; i++) {
+        const input = abModsGrid.querySelector(`[data-mod-kind="${slot.key}"][data-mod-index="${i}"]`);
+        if (input) input.value = list[i] || '';
+      }
+    }
+    const artifact = Array.isArray(build && build.artifactMods) ? build.artifactMods : [];
+    for (let i = 0; i < ARTIFACT_MOD_COUNT; i++) {
+      const input = abModsGrid.querySelector(`[data-mod-kind="artifact"][data-mod-index="${i}"]`);
+      if (input) input.value = artifact[i] || '';
+    }
+  }
+
+  function collectModInputValues(kind, max) {
+    const out = [];
+    for (let i = 0; i < max; i++) {
+      const input = abModsGrid?.querySelector(`[data-mod-kind="${kind}"][data-mod-index="${i}"]`);
+      const val = (input?.value || '').trim().slice(0, 80);
+      if (val) out.push(val);
+    }
+    return out;
+  }
+
+  function updateAdminFormChrome() {
+    const editing = !!adminEditingId;
+    const setEl = (id, val) => { const el = $(id); if (el) el.textContent = val; };
+    setEl('abFormTitle', editing ? t('adminFormEdit') : t('adminFormNew'));
+    setEl('abFormHint', editing ? t('adminFormEditHint') : t('adminFormNewHint'));
+    if (abEditPill) {
+      abEditPill.hidden = !editing;
+      abEditPill.textContent = t('adminEditPill');
+    }
+    if (abSubmit) abSubmit.textContent = editing ? t('adminSave') : t('adminPublish');
+    if (abCancelEdit) abCancelEdit.hidden = !editing;
+  }
+
   function resetAdminForm() {
     adminEditingId = null;
     if (!adminBuildForm) return;
@@ -2487,9 +2644,9 @@
     }
     if (abLoadoutRows) abLoadoutRows.innerHTML = '';
     addLoadoutRow({ slot: 'Subclase', item: '' });
+    fillModInputs(null);
     syncItemPickers();
-    if (abSubmit) abSubmit.textContent = t('adminPublish');
-    if (abCancelEdit) abCancelEdit.hidden = true;
+    updateAdminFormChrome();
     setAdminStatus(abStatus, '', false);
   }
 
@@ -2523,6 +2680,15 @@
       requiredItems: [...adminPickerState.required.selected.values()].filter(it => it.id.startsWith('itm_')).map(itemMeta),
       recommendedItems: [...adminPickerState.recommended.selected.values()].filter(it => it.id.startsWith('itm_')).map(itemMeta),
       loadout,
+      armorMods: (() => {
+        const mods = {};
+        for (const slot of ARMOR_MOD_SLOTS) {
+          const list = collectModInputValues(slot.key, ARMOR_MOD_COUNT);
+          if (list.length) mods[slot.key] = list;
+        }
+        return mods;
+      })(),
+      artifactMods: collectModInputValues('artifact', ARTIFACT_MOD_COUNT),
       why: (abWhy?.value || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean),
       setBonusName: (abSetName?.value || '').trim(),
       setBonusPieces: Number(abSetPieces?.value || 0),
@@ -2531,49 +2697,98 @@
     };
   }
 
+  function adminListMatches(build, query) {
+    if (!query) return true;
+    const hay = normalize([
+      build.name,
+      build.author,
+      labelClass(build.class),
+      labelSubclass(build.subclass),
+      ...(Array.isArray(build.focus) ? build.focus.map(labelStyle) : []),
+      ...(Array.isArray(build.tags) ? build.tags.map(x => formatTags([x])) : [])
+    ].filter(Boolean).join(' '));
+    return hay.includes(query);
+  }
+
   function renderAdminList() {
     if (!abList) return;
-    const adminItems = ADMIN_BUILDS.map(b => `
-      <div class="admin-list-item" data-admin-build="${escapeAttr(b.id)}">
-        <div class="admin-list-main">
-          <strong class="admin-list-name">${escapeHtml(b.name)}</strong>
-          <span class="admin-list-meta">${escapeHtml(labelClass(b.class))} · ${escapeHtml(labelSubclass(b.subclass))} · ${escapeHtml(b.author || 'Admin')}</span>
-        </div>
-        <div class="admin-list-actions">
-          <button type="button" class="text-btn" data-admin-duplicate="${escapeAttr(b.id)}">${escapeHtml(t('adminDuplicate'))}</button>
-          <button type="button" class="text-btn" data-admin-edit="${escapeAttr(b.id)}">${escapeHtml(t('adminEdit'))}</button>
-          <button type="button" class="text-btn admin-danger" data-admin-delete="${escapeAttr(b.id)}">${escapeHtml(t('adminDelete'))}</button>
-        </div>
-      </div>`);
-    const catalogItems = catalogBuilds().map(b => `
-      <div class="admin-list-item" data-admin-build="${escapeAttr(b.id)}">
-        <div class="admin-list-main">
-          <strong class="admin-list-name">${escapeHtml(b.name)}</strong>
-          <span class="admin-list-meta"><span class="admin-source-pill">${escapeHtml(t('adminSourceCatalog'))}</span> · ${escapeHtml(labelClass(b.class))} · ${escapeHtml(labelSubclass(b.subclass))} · ${escapeHtml(b.author || 'Admin')}</span>
-        </div>
-        <div class="admin-list-actions">
-          <button type="button" class="text-btn" data-admin-duplicate="${escapeAttr(b.id)}">${escapeHtml(t('adminDuplicate'))}</button>
-          <button type="button" class="text-btn admin-danger" data-admin-delete-catalog="${escapeAttr(b.id)}">${escapeHtml(t('adminDelete'))}</button>
-        </div>
-      </div>`);
+    const rawQuery = (abListSearch?.value || '').trim();
+    const query = normalize(rawQuery);
     const hiddenCatalog = BUILDS.filter(b => HIDDEN_CATALOG_BUILDS.has(b.id));
-    if (!adminItems.length && !catalogItems.length && !hiddenCatalog.length) {
+    const catalog = catalogBuilds();
+    const total = ADMIN_BUILDS.length + catalog.length + hiddenCatalog.length;
+    const adminItems = ADMIN_BUILDS.filter(b => adminListMatches(b, query));
+    const catalogItems = catalog.filter(b => adminListMatches(b, query));
+    const hiddenItems = hiddenCatalog.filter(b => adminListMatches(b, query));
+    const shown = adminItems.length + catalogItems.length + hiddenItems.length;
+
+    if (abListCount) {
+      abListCount.textContent = query
+        ? t('adminListCountFiltered', shown, total)
+        : t('adminListCount', total);
+    }
+
+    if (!total) {
       abList.innerHTML = `<p class="admin-empty">${escapeHtml(t('adminListEmpty'))}</p>`;
       return;
     }
-    const hiddenHtml = hiddenCatalog.length ? `
-      <p class="admin-list-sep">${escapeHtml(t('adminHiddenTitle'))}</p>
-      ${hiddenCatalog.map(b => `
-      <div class="admin-list-item" data-admin-build="${escapeAttr(b.id)}">
+    if (!shown) {
+      abList.innerHTML = `<p class="admin-empty">${escapeHtml(t('adminListNoResults'))}</p>`;
+      return;
+    }
+
+    const adminHtml = adminItems.length ? `
+      <p class="admin-group-title">${escapeHtml(t('adminGroupAdmin'))}</p>
+      ${adminItems.map(b => `
+      <div class="admin-list-item" data-admin-build="${escapeAttr(b.id)}" data-class-key="${escapeAttr(classColorKey(b.class))}" data-subclass-key="${escapeAttr(subclassColorKey(b.subclass))}">
         <div class="admin-list-main">
-          <strong class="admin-list-name">${escapeHtml(b.name)}</strong>
+          <div class="admin-list-top">
+            <strong class="admin-list-name">${escapeHtml(b.name)}</strong>
+          </div>
+          <span class="admin-list-meta">${escapeHtml(labelClass(b.class))} · ${escapeHtml(labelSubclass(b.subclass))} · ${escapeHtml(b.author || 'Admin')}</span>
+        </div>
+        <div class="admin-list-actions">
+          <button type="button" class="admin-action-btn admin-action-gold" data-admin-view="${escapeAttr(b.id)}">${escapeHtml(t('adminView'))}</button>
+          <button type="button" class="admin-action-btn" data-admin-duplicate="${escapeAttr(b.id)}">${escapeHtml(t('adminDuplicate'))}</button>
+          <button type="button" class="admin-action-btn" data-admin-edit="${escapeAttr(b.id)}">${escapeHtml(t('adminEdit'))}</button>
+          <button type="button" class="admin-action-btn admin-action-danger admin-danger" data-admin-delete="${escapeAttr(b.id)}">${escapeHtml(t('adminDelete'))}</button>
+        </div>
+      </div>`).join('')}` : '';
+
+    const catalogHtml = catalogItems.length ? `
+      <p class="admin-group-title">${escapeHtml(t('adminGroupCatalog'))}</p>
+      ${catalogItems.map(b => `
+      <div class="admin-list-item" data-admin-build="${escapeAttr(b.id)}" data-class-key="${escapeAttr(classColorKey(b.class))}" data-subclass-key="${escapeAttr(subclassColorKey(b.subclass))}">
+        <div class="admin-list-main">
+          <div class="admin-list-top">
+            <strong class="admin-list-name">${escapeHtml(b.name)}</strong>
+            <span class="admin-source-pill">${escapeHtml(t('adminSourceCatalog'))}</span>
+          </div>
+          <span class="admin-list-meta">${escapeHtml(labelClass(b.class))} · ${escapeHtml(labelSubclass(b.subclass))} · ${escapeHtml(b.author || 'Admin')}</span>
+        </div>
+        <div class="admin-list-actions">
+          <button type="button" class="admin-action-btn admin-action-gold" data-admin-view="${escapeAttr(b.id)}">${escapeHtml(t('adminView'))}</button>
+          <button type="button" class="admin-action-btn" data-admin-duplicate="${escapeAttr(b.id)}">${escapeHtml(t('adminDuplicate'))}</button>
+          <button type="button" class="admin-action-btn admin-action-danger admin-danger" data-admin-delete-catalog="${escapeAttr(b.id)}">${escapeHtml(t('adminDelete'))}</button>
+        </div>
+      </div>`).join('')}` : '';
+
+    const hiddenHtml = hiddenItems.length ? `
+      <p class="admin-list-sep">${escapeHtml(t('adminHiddenTitle'))}</p>
+      ${hiddenItems.map(b => `
+      <div class="admin-list-item admin-list-item--hidden" data-admin-build="${escapeAttr(b.id)}" data-class-key="${escapeAttr(classColorKey(b.class))}" data-subclass-key="${escapeAttr(subclassColorKey(b.subclass))}">
+        <div class="admin-list-main">
+          <div class="admin-list-top">
+            <strong class="admin-list-name">${escapeHtml(b.name)}</strong>
+          </div>
           <span class="admin-list-meta">${escapeHtml(labelClass(b.class))} · ${escapeHtml(labelSubclass(b.subclass))}</span>
         </div>
         <div class="admin-list-actions">
-          <button type="button" class="text-btn" data-admin-restore="${escapeAttr(b.id)}">${escapeHtml(t('adminRestore'))}</button>
+          <button type="button" class="admin-action-btn admin-action-gold" data-admin-restore="${escapeAttr(b.id)}">${escapeHtml(t('adminRestore'))}</button>
         </div>
       </div>`).join('')}` : '';
-    abList.innerHTML = adminItems.concat(catalogItems).join('') + hiddenHtml;
+
+    abList.innerHTML = adminHtml + catalogHtml + hiddenHtml;
   }
 
   function populateAdminForm(b, { editing, nameOverride } = {}) {
@@ -2592,16 +2807,17 @@
     hydratePickerItems('recommended', b.recommended).catch(() => {});
     if (abLoadoutRows) abLoadoutRows.innerHTML = '';
     (Array.isArray(b.loadout) && b.loadout.length ? b.loadout : [{ slot: 'Subclase', item: '' }]).forEach(row => addLoadoutRow(row));
+    fillModInputs(b);
     abWhy.value = (Array.isArray(b.why) ? b.why : []).join('\n');
     if (abVideo) abVideo.value = b.videoUrl || '';
     if (abSetName) abSetName.value = b.setBonus?.name || '';
     if (abSetPieces) abSetPieces.value = String(b.setBonus?.pieces || 0);
     if (abSetText) abSetText.value = b.setBonus?.description || '';
     syncItemPickers();
-    abSubmit.textContent = editing ? t('adminSave') : t('adminPublish');
-    if (abCancelEdit) abCancelEdit.hidden = !editing;
+    updateAdminFormChrome();
     setAdminStatus(abStatus, '', false);
-    adminModal?.querySelector('.admin-dialog')?.scrollTo({ top: 0, behavior: 'smooth' });
+    adminModal?.querySelector('.admin-dialog')?.scrollTo({ top: 0 });
+    adminModal?.querySelector('.admin-form')?.scrollTo({ top: 0 });
     abName.focus();
   }
 
@@ -2683,19 +2899,212 @@
     return false;
   }
 
-  function setAdminBackgroundInert(inert) {
-    for (const el of [document.querySelector('.topbar'), $('app')]) {
-      if (!el) continue;
-      if (inert) el.setAttribute('inert', '');
-      else el.removeAttribute('inert');
-    }
+  let detailBuildId = null;
+  let detailTrigger = null;
+
+  function labelCounter(counter) {
+    const m = {
+      anti_barrier: { es: 'Anti-barrera', en: 'Anti-barrier' },
+      anti_overload: { es: 'Anti-sobrecarga', en: 'Anti-overload' },
+      anti_unstoppable: { es: 'Anti-imparable', en: 'Anti-unstoppable' },
+      shield_match: { es: 'Escudos', en: 'Shields' }
+    };
+    const v = m[counter];
+    return v ? (LANG === 'en' ? v.en : v.es) : counter;
   }
 
-  function getAdminFocusable() {
-    const dialog = adminModal?.querySelector('.admin-dialog');
-    if (!dialog) return [];
-    return Array.from(dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+  function detailItemChipHtml(build, id) {
+    const cat = itemById(id);
+    const meta = buildItemMeta(build, id);
+    const name = buildItemName(build, id) || id;
+    const raw = (cat && cat.icon) || (meta && meta.icon) || '';
+    const icon = raw ? (/^https?:\/\//i.test(raw) ? raw : `https://www.bungie.net${raw.startsWith('/') ? '' : '/'}${raw}`) : '';
+    const hasInv = state.inventory.length > 0 || state.selected.size > 0;
+    const owned = state.owned.has(id);
+    const status = hasInv
+      ? `<span class="detail-item-status ${owned ? 'is-owned' : 'is-missing'}">${escapeHtml(owned ? t('detailOwned') : t('detailMissing'))}</span>`
+      : '';
+    return `<span class="detail-item">${icon ? `<img src="${escapeAttr(icon)}" alt="" loading="lazy">` : ''}<span class="detail-item-name">${escapeHtml(name)}</span>${status}</span>`;
+  }
+
+  function detailModCardHtml(label, list, count, isArtifact) {
+    const rows = Array.from({ length: count }, (_, i) => {
+      const val = String(list[i] || '').trim().slice(0, 80);
+      return `<li class="detail-mod-slot ${val ? 'is-filled' : 'is-empty'}"><span class="detail-mod-slot-num" aria-hidden="true">${i + 1}</span><span class="detail-mod-slot-text">${escapeHtml(val || t('detailEmptySlot'))}</span></li>`;
+    }).join('');
+    return `<div class="detail-mod-card${isArtifact ? ' detail-mod-card--artifact' : ''}">
+        <div class="detail-mod-card-head"><span>${escapeHtml(label)}</span><span class="admin-mod-count" aria-hidden="true">${count}</span></div>
+        <ul class="detail-mod-slots">${rows}</ul>
+      </div>`;
+  }
+
+  function detailModsSectionHtml(build) {
+    const armor = build && build.armorMods && typeof build.armorMods === 'object' ? build.armorMods : {};
+    const artifact = normalizeModListClient(build && build.artifactMods, ARTIFACT_MOD_COUNT);
+    const hasAny = ARMOR_MOD_SLOTS.some(slot => normalizeModListClient(armor[slot.key], ARMOR_MOD_COUNT).length)
+      || artifact.length;
+    const cards = ARMOR_MOD_SLOTS.map(slot => detailModCardHtml(
+      t(slot.labelKey),
+      normalizeModListClient(armor[slot.key], ARMOR_MOD_COUNT),
+      ARMOR_MOD_COUNT,
+      false
+    ));
+    cards.push(detailModCardHtml(t('armorSlotArtifact'), artifact, ARTIFACT_MOD_COUNT, true));
+    return `<section class="detail-section" aria-labelledby="buildDetailModsTitle">
+        <h3 class="detail-section-title" id="buildDetailModsTitle">${escapeHtml(t('detailArmorMods'))}</h3>
+        ${hasAny
+          ? `<div class="detail-mod-grid">${cards.join('')}</div>`
+          : `<p class="detail-empty">${escapeHtml(t('detailNoMods'))}</p>`}
+      </section>`;
+  }
+
+  function renderBuildDetail() {
+    if (!detailBuildId || !buildDetailBody) return;
+    const b = byId(allBuilds(), detailBuildId) || byId(BUILDS, detailBuildId);
+    if (!b) return;
+    const isAdmin = b.source === 'admin' || /^admin_/i.test(String(b.id || ''));
+    const focus = Array.isArray(b.focus) ? b.focus : [];
+    const tags = Array.isArray(b.tags) ? b.tags : [];
+    const counters = Array.isArray(b.counters) ? b.counters : [];
+    const required = Array.isArray(b.required) ? b.required : [];
+    const recommended = Array.isArray(b.recommended) ? b.recommended : [];
+    const why = Array.isArray(b.why) ? b.why : [];
+    const sb = b.setBonus;
+    const classKey = classColorKey(b.class);
+    const subKey = subclassColorKey(b.subclass);
+    const classLabel = `${t('classWord')}: ${labelClass(b.class)}`;
+    const subclassLabel = `${t('subclassWord')}: ${labelSubclass(b.subclass)}`;
+    if (buildDetailDialog) {
+      buildDetailDialog.dataset.classKey = classKey;
+      buildDetailDialog.dataset.subclassKey = subKey;
+    }
+    const likes = getLikes(b.id);
+    const liked = state.liked.has(b.id);
+    const classificationHtml = (focus.length || counters.length || tags.length) ? `
+      <section class="detail-section" aria-labelledby="buildDetailClassTitle">
+        <h3 class="detail-section-title" id="buildDetailClassTitle">${escapeHtml(t('detailClassification'))}</h3>
+        ${focus.length ? `<p class="detail-subhead">${escapeHtml(t('adminFocus'))}</p><div class="detail-tags">${focus.map(f => `<span class="reason-pill">${escapeHtml(labelStyle(f))}</span>`).join('')}</div>` : ''}
+        ${counters.length ? `<p class="detail-subhead">${escapeHtml(t('detailCounters'))}</p><div class="detail-tags">${counters.map(c => `<span class="detail-tag">${escapeHtml(labelCounter(c))}</span>`).join('')}</div>` : ''}
+        ${tags.length ? `<p class="detail-subhead">${escapeHtml(t('detailTags'))}</p><div class="detail-tags">${tags.map(tg => `<span class="detail-tag">${escapeHtml(formatTags([tg]))}</span>`).join('')}</div>` : ''}
+      </section>` : '';
+    buildDetailBody.innerHTML = `
+      <header class="detail-head">
+        <p class="eyebrow detail-eyebrow"><span>${escapeHtml(t('detailEyebrow'))}</span><span class="detail-eyebrow-sep" aria-hidden="true">·</span><span class="admin-source-pill${isAdmin ? ' admin-source-pill--admin' : ''}">${escapeHtml(isAdmin ? t('detailSourceAdmin') : t('adminSourceCatalog'))}</span></p>
+        <h2 class="detail-title" id="buildDetailTitle">${escapeHtml(b.name)}</h2>
+        <div class="detail-meta">
+          <span class="meta-idents">
+            <span class="meta-class" data-class-key="${escapeAttr(classKey)}" role="img" aria-label="${escapeAttr(classLabel)}" title="${escapeAttr(classLabel)}">${classGlyphHtml(classKey)}</span>
+            <span class="meta-subclass" data-subclass-key="${escapeAttr(subKey)}" role="img" aria-label="${escapeAttr(subclassLabel)}" title="${escapeAttr(subclassLabel)}">${subclassGlyphHtml(subKey, b.class)}</span>
+          </span>
+          <span class="detail-meta-text">${escapeHtml(labelClass(b.class))} · ${escapeHtml(labelSubclass(b.subclass))}</span>
+          <span class="detail-author">${LANG === 'en' ? 'by' : 'por'} ${escapeHtml(b.author || t('unknownSource'))}</span>
+        </div>
+        <div class="detail-actions">
+          ${videoLinkHtml(b)}
+          ${likeButtonHtml(b, liked, likes)}
+          ${copyButtonHtml(b)}
+          ${shareButtonHtml(b)}
+        </div>
+      </header>
+      ${classificationHtml}
+      <section class="detail-section" aria-labelledby="buildDetailGearTitle">
+        <h3 class="detail-section-title" id="buildDetailGearTitle">${escapeHtml(t('detailEquipment'))}</h3>
+        ${required.length ? `<p class="detail-subhead">${escapeHtml(t('detailKeyGear'))}</p><div class="detail-items">${required.map(id => detailItemChipHtml(b, id)).join('')}</div>` : ''}
+        ${recommended.length ? `<p class="detail-subhead">${escapeHtml(t('detailRecommendedGear'))}</p><div class="detail-items">${recommended.map(id => detailItemChipHtml(b, id)).join('')}</div>` : ''}
+        ${!required.length && !recommended.length ? `<p class="detail-empty">${escapeHtml(t('detailNoGear'))}</p>` : ''}
+      </section>
+      <div class="detail-grid">
+        <section class="detail-section" aria-labelledby="buildDetailLoadoutTitle">
+          <h3 class="detail-section-title" id="buildDetailLoadoutTitle">${escapeHtml(t('loadout'))}</h3>
+          <ul class="loadout-list">${renderLoadout(b)}</ul>
+        </section>
+        <section class="detail-section" aria-labelledby="buildDetailWhyTitle">
+          <h3 class="detail-section-title" id="buildDetailWhyTitle">${escapeHtml(t('why'))}</h3>
+          ${why.length ? `<ul class="bullet-list">${why.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : `<p class="detail-empty">${escapeHtml(t('detailNoWhy'))}</p>`}
+          ${sb && sb.name ? `
+            <div class="detail-setbonus">
+              <p class="detail-subhead">${escapeHtml(t('setBonusWord'))}</p>
+              <p class="detail-setbonus-name">${escapeHtml(sb.name)}${sb.pieces ? ` · ${sb.pieces} ${escapeHtml(t('piecesWord'))}` : ''}</p>
+              ${sb.description ? `<p class="detail-setbonus-desc">${escapeHtml(sb.description)}</p>` : ''}
+            </div>` : ''}
+        </section>
+      </div>
+      ${detailModsSectionHtml(b)}
+    `;
+    if (buildDetailClose) buildDetailClose.setAttribute('aria-label', t('adminClose'));
+  }
+
+  function syncModalLayers() {
+    const adminOpen = !!(adminModal && !adminModal.hidden);
+    const detailOpen = !!(buildDetailModal && !buildDetailModal.hidden);
+    for (const el of [document.querySelector('.topbar'), $('app')]) {
+      if (!el) continue;
+      if (adminOpen || detailOpen) el.setAttribute('inert', '');
+      else el.removeAttribute('inert');
+    }
+    if (adminModal) {
+      if (detailOpen && adminOpen) adminModal.setAttribute('inert', '');
+      else adminModal.removeAttribute('inert');
+    }
+    document.body.classList.toggle('admin-modal-open', adminOpen || detailOpen);
+  }
+
+  function openBuildDetail(id, trigger) {
+    const b = byId(allBuilds(), id) || byId(BUILDS, id);
+    if (!b || !buildDetailModal) return;
+    detailBuildId = b.id;
+    detailTrigger = trigger || null;
+    renderBuildDetail();
+    buildDetailModal.hidden = false;
+    buildDetailModal.classList.add('open');
+    syncModalLayers();
+    buildDetailClose?.focus();
+  }
+
+  function closeBuildDetail() {
+    if (!buildDetailModal || buildDetailModal.hidden) return;
+    const id = detailBuildId;
+    const trigger = detailTrigger;
+    buildDetailModal.hidden = true;
+    buildDetailModal.classList.remove('open');
+    detailBuildId = null;
+    detailTrigger = null;
+    syncModalLayers();
+    if (trigger && document.contains(trigger)) { trigger.focus(); return; }
+    if (id) {
+      const again = document.querySelector(`[data-build-detail="${CSS.escape(id)}"]`);
+      if (again && again.getClientRects().length) { again.focus({ preventScroll: true }); return; }
+    }
+    if (adminModal && !adminModal.hidden) adminCloseBtn?.focus();
+    else if (adminOpenBtn && !adminOpenBtn.hidden) adminOpenBtn.focus();
+  }
+
+  function getModalFocusable(root) {
+    if (!root) return [];
+    return Array.from(root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
       .filter(el => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+  }
+
+  function trapFocusIn(root, e) {
+    const focusable = getModalFocusable(root);
+    if (!focusable.length) { e.preventDefault(); return; }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (!root.contains(active) || !focusable.includes(active)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+      return;
+    }
+    if (e.shiftKey && active === first) {
+      e.preventDefault();
+      last.focus();
+      return;
+    }
+    if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   function openAdmin() {
@@ -2707,8 +3116,7 @@
     }
     adminModal.hidden = false;
     adminModal.classList.add('open');
-    document.body.classList.add('admin-modal-open');
-    setAdminBackgroundInert(true);
+    syncModalLayers();
     setAdminStatus(adminLoginStatus, '', false);
     showAdminLogin();
     if (adminGateText) adminGateText.textContent = t('adminChecking');
@@ -2720,8 +3128,7 @@
     if (!adminModal) return;
     adminModal.hidden = true;
     adminModal.classList.remove('open');
-    document.body.classList.remove('admin-modal-open');
-    setAdminBackgroundInert(false);
+    syncModalLayers();
     setAdminStatus(adminLoginStatus, '', false);
     if (adminOpenBtn && !adminOpenBtn.hidden) adminOpenBtn.focus();
   }
@@ -2817,30 +3224,38 @@
     });
   }
   document.addEventListener('keydown', (e) => {
+    if (buildDetailModal && !buildDetailModal.hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); closeBuildDetail(); return; }
+      if (e.key === 'Tab') trapFocusIn(buildDetailDialog, e);
+      return;
+    }
     if (!adminModal || adminModal.hidden) return;
     if (e.key === 'Escape') { closeAdmin(); return; }
     if (e.key !== 'Tab') return;
-    const dialog = adminModal.querySelector('.admin-dialog');
-    const focusable = getAdminFocusable();
-    if (!dialog || !focusable.length) { e.preventDefault(); return; }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    if (!dialog.contains(active) || !focusable.includes(active)) {
-      e.preventDefault();
-      (e.shiftKey ? last : first).focus();
-      return;
-    }
-    if (e.shiftKey && active === first) {
-      e.preventDefault();
-      last.focus();
-      return;
-    }
-    if (!e.shiftKey && active === last) {
-      e.preventDefault();
-      first.focus();
-    }
+    trapFocusIn(adminModal.querySelector('.admin-dialog'), e);
   });
+
+  if (buildDetailModal) {
+    buildDetailModal.addEventListener('click', (e) => {
+      if (e.target.closest('[data-detail-close]')) { closeBuildDetail(); return; }
+      const likeBtn = e.target.closest('[data-like]');
+      if (likeBtn) {
+        e.preventDefault();
+        const id = likeBtn.dataset.like;
+        const nowLiked = !state.liked.has(id);
+        if (nowLiked) state.liked.add(id); else state.liked.delete(id);
+        syncLikeToServer(id, nowLiked);
+        recommend();
+        renderBuildDetail();
+        buildDetailBody?.querySelector('[data-like]')?.focus({ preventScroll: true });
+        return;
+      }
+      const copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) { copyBuild(copyBtn.dataset.copy); return; }
+      const shareBtn = e.target.closest('[data-share]');
+      if (shareBtn) { copyShareLink(shareBtn.dataset.share); return; }
+    });
+  }
   if (adminConnectBtn) adminConnectBtn.addEventListener('click', async () => {
     setAdminStatus(adminLoginStatus, '', false);
     await startOAuth({ onError: (msg) => setAdminStatus(adminLoginStatus, msg, true) });
@@ -2901,7 +3316,10 @@
     btn.closest('.admin-loadout-row')?.remove();
   });
   if (abCancelEdit) abCancelEdit.addEventListener('click', resetAdminForm);
+  if (abListSearch) abListSearch.addEventListener('input', () => renderAdminList());
   if (abList) abList.addEventListener('click', (e) => {
+    const viewBtn = e.target.closest('[data-admin-view]');
+    if (viewBtn) { openBuildDetail(viewBtn.dataset.adminView, viewBtn); return; }
     const editBtn = e.target.closest('[data-admin-edit]');
     if (editBtn) { startEditAdminBuild(editBtn.dataset.adminEdit); return; }
     const dupBtn = e.target.closest('[data-admin-duplicate]');
@@ -2918,6 +3336,7 @@
   applyLangToStaticUI();
   loadState();
   renderAdminChoices();
+  renderAdminModsInputs();
   resetAdminForm();
   renderAdminList();
 
